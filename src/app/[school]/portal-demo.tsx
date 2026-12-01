@@ -151,7 +151,7 @@ export default function PortalDemo({ role }: { role: Role }) {
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
           <div className={styles.profile}><div className={styles.avatar}>{isTeacher ? "MP" : "AS"}</div><div><b>{isTeacher ? "Mariana Professora" : "Ana Souza"}</b><small>{isTeacher ? "Docente demonstrativa" : "Aluna demonstrativa · 3º ano"}</small></div></div>
-          <nav aria-label="Menu do portal">{tabs.map(([id, label]) => <button key={id} className={tab === id ? styles.active : ""} onClick={() => setTab(id)}>{label}</button>)}</nav>
+          <nav aria-label="Menu do portal">{tabs.map(([id, label]) => <button key={id} type="button" aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""} onClick={() => setTab(id)}>{label}</button>)}</nav>
           <div className={styles.sideNote}>Prévia navegável<br/>Dados locais neste navegador</div>
         </aside>
         <section className={styles.content}>
