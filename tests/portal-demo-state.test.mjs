@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getNoticesForAudience, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "../src/lib/portal-demo-state.mjs";
+import { getDateInputValue, getNoticesForAudience, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -222,4 +222,19 @@ test("discards malformed events, invalid dates and invalid times", () => {
   ]), [
     { id: 33, title: "Evento válido", date: "2026-12-12", time: "09:15", audience: "3º ano · Turma A", description: "Válido" },
   ]);
+});
+
+
+test("creates local date input defaults across month and year boundaries", () => {
+  const referenceDate = new Date(2026, 11, 30, 12, 0, 0);
+
+  assert.equal(getDateInputValue(0, referenceDate), "2026-12-30");
+  assert.equal(getDateInputValue(3, referenceDate), "2027-01-02");
+  assert.equal(getDateInputValue(7, referenceDate), "2027-01-06");
+  assert.equal(getDateInputValue(-1, referenceDate), "2026-12-29");
+});
+
+test("returns an empty date value for invalid date helper arguments", () => {
+  assert.equal(getDateInputValue(Number.NaN, new Date(2026, 11, 1)), "");
+  assert.equal(getDateInputValue(1, new Date(Number.NaN)), "");
 });
