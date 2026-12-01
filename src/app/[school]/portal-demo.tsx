@@ -162,6 +162,7 @@ export default function PortalDemo({ role }: { role: Role }) {
 
   return (
     <main className={styles.shell}>
+      <a className="skip-link" href="#portal-conteudo">Pular para o conteúdo principal</a>
       <div className={styles.demoBar}><strong>AMBIENTE DE DEMONSTRAÇÃO</strong><span>Conteúdo fictício para apresentação. Não representa registros oficiais da escola.</span></div>
       <header className={styles.header}>
         <a className={styles.brand} href="/pincelmagico"><span className={styles.logo}>PM</span><span><b>Centro Educacional</b><strong>Pincel Mágico</strong></span></a>
@@ -173,7 +174,7 @@ export default function PortalDemo({ role }: { role: Role }) {
           <nav aria-label="Menu do portal">{tabs.map(([id, label]) => <button key={id} type="button" aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""} onClick={() => setTab(id)}>{label}</button>)}</nav>
           <div className={styles.sideNote}>Prévia navegável<br/>Dados locais neste navegador</div>
         </aside>
-        <section className={styles.content}>
+        <section className={styles.content} id="portal-conteudo" tabIndex={-1}>
           <div className={styles.welcome}><div><span className={styles.eyebrow}>CENTRO EDUCACIONAL PINCEL MÁGICO</span><h1>{title}</h1><p>{isTeacher ? "Organize sua rotina e acompanhe as atividades da turma." : "Acompanhe seus conteúdos, atividades e avisos da escola."}</p></div><div className={styles.dateCard}><span>{new Intl.DateTimeFormat("pt-BR", { weekday: "long" }).format(new Date()).toLocaleUpperCase("pt-BR")}</span><b>{new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long" }).format(new Date()).toLocaleUpperCase("pt-BR")}</b><small>Agenda da demonstração</small></div></div>
           <div className={styles.noticeStrip}><span>i</span><p>Esta é uma demonstração de interface. Nomes, turmas, datas, comunicados e atividades são exemplos fictícios.</p></div>
 
