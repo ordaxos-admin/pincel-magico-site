@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./portal-demo.module.css";
-import { normalizeMaterials, normalizeNotices } from "@/lib/portal-demo-state.mjs";
+import { getNoticesForAudience, normalizeMaterials, normalizeNotices } from "@/lib/portal-demo-state.mjs";
 
 type Role = "aluno" | "docente";
 type Material = { id: number; title: string; subject: string; description: string; className: string };
@@ -107,7 +107,7 @@ export default function PortalDemo({ role }: { role: Role }) {
   }, [notices, tasks, materials, events, hydrated]);
 
   const studentTasks = tasks.filter(task => task.className === "3º ano · Turma A");
-  const studentNotices = notices.filter(notice => notice.audience === "3º ano · Turma A" || notice.audience === "Todas as turmas");
+  const studentNotices = getNoticesForAudience(notices, "3º ano · Turma A");
   const filteredTasks = useMemo(() => tasks.filter((task) =>
     (isTeacher ? task.className === selectedClass : task.className === "3º ano · Turma A") && (task.title + " " + task.subject).toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR"))
   ), [tasks, query, isTeacher, selectedClass]);
@@ -169,7 +169,7 @@ export default function PortalDemo({ role }: { role: Role }) {
 
           {tab === "inicio" && <>
             <div className={styles.stats}>
-              {(isTeacher ? [["3","Turmas de exemplo"],[tasks.length.toString(),"Atividades"],[notices.length.toString(),"Comunicados"]] : [[studentTasks.filter(t=>!t.done).length.toString(),"Atividades pendentes"],[studentTasks.filter(t=>t.done).length.toString(),"Concluídas"],[notices.length.toString(),"Comunicados"]]).map(([n,l])=><article className={styles.stat} key={l}><b>{n}</b><span>{l}</span></article>)}
+              {(isTeacher ? [["3","Turmas de exemplo"],[tasks.length.toString(),"Atividades"],[notices.length.toString(),"Comunicados"]] : [[studentTasks.filter(t=>!t.done).length.toString(),"Atividades pendentes"],[studentTasks.filter(t=>t.done).length.toString(),"Concluídas"],[studentNotices.length.toString(),"Comunicados"]]).map(([n,l])=><article className={styles.stat} key={l}><b>{n}</b><span>{l}</span></article>)}
             </div>
             <div className={styles.columns}><article className={styles.card}><div className={styles.cardHead}><h2>Comunicados recentes</h2><button onClick={()=>setTab("comunicados")}>Ver todos</button></div>{(isTeacher ? notices : studentNotices).slice(0,3).map(n=><div className={styles.listItem} key={n.id}><span className={styles.bullet}>✦</span><div><b>{n.title}</b><p>{n.body}</p><small>{n.date}{isTeacher ? " · " + n.audience : ""}</small></div></div>)}</article><article className={styles.card}><div className={styles.cardHead}><h2>{isTeacher ? "Atalhos do docente" : "Próximas atividades"}</h2></div>{isTeacher ? <><button className={styles.action} onClick={()=>setTab("publicar")}>＋ Publicar comunicado ou atividade</button><button className={styles.action} onClick={()=>setTab("turmas")}>▦ Consultar minhas turmas</button></> : studentTasks.slice(0,3).map(t=><div className={styles.miniTask} key={t.id}><b>{t.title}</b><small>{t.subject} · {formatDue(t.due)}</small></div>)}</article></div>
           </>}
