@@ -22,7 +22,7 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Portal do Docente: turmas demonstrativas, atividades, acompanhamento, comunicados, agenda escolar e publicação de materiais.
 - [x] Publicação de atividades e materiais vinculada à turma selecionada.
 - [x] Comunicados com público por turma ou todas as turmas, com migração compatível dos avisos antigos.
-- [x] Portal do Aluno: materiais e eventos filtrados pela turma demonstrativa e calendário com prazos e eventos coletivos.
+- [x] Portal do Aluno: materiais e eventos filtrados pela turma demonstrativa e calendário com prazos e eventos coletivos; datas exibidas com dia, mês e ano em elementos semânticos.
 - [x] Dados de demonstração compartilhados no navegador por localStorage e sincronizados entre abas, com validação de atividades e eventos persistidos.
 - [x] Migração dos materiais antigos sem turma para a turma demonstrativa padrão.
 - [x] Avisos explícitos de que os dados são fictícios e não oficiais.
