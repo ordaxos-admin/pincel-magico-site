@@ -928,7 +928,7 @@ section {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1050px) {
   .nav {
     height: 82px;
     gap: 12px;
