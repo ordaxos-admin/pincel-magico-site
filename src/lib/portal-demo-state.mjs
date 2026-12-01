@@ -97,3 +97,50 @@ export function getNoticesForAudience(value, audience) {
     (notice.audience === audience || notice.audience === "Todas as turmas")
   );
 }
+
+
+/**
+ * @typedef {Object} DemoTask
+ * @property {number} id
+ * @property {string} title
+ * @property {string} subject
+ * @property {string} due
+ * @property {boolean} done
+ * @property {string} className
+ */
+
+/**
+ * Selects pending tasks for a class, ordered by the nearest valid due date.
+ *
+ * @param {unknown} value
+ * @param {string} className
+ * @param {number} [limit=3]
+ * @returns {DemoTask[]}
+ */
+export function getUpcomingTasks(value, className, limit = 3) {
+  if (!Array.isArray(value) || typeof className !== "string" || !Number.isSafeInteger(limit) || limit < 1) {
+    return [];
+  }
+
+  return value
+    .filter((task) => {
+      if (
+        typeof task !== "object" ||
+        task === null ||
+        Array.isArray(task) ||
+        !Number.isSafeInteger(task.id) ||
+        typeof task.title !== "string" ||
+        typeof task.subject !== "string" ||
+        typeof task.due !== "string" ||
+        typeof task.done !== "boolean" ||
+        task.done ||
+        task.className !== className ||
+        !/^\\d{4}-\\d{2}-\\d{2}$/.test(task.due)
+      ) return false;
+
+      const date = new Date(task.due + "T00:00:00.000Z");
+      return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === task.due;
+    })
+    .sort((a, b) => a.due.localeCompare(b.due) || a.id - b.id)
+    .slice(0, limit);
+}
