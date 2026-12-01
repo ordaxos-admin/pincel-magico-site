@@ -919,3 +919,131 @@ section {
     transition-duration:.01ms!important
   }
 }
+
+/* Final responsive overrides: keep the approved desktop composition without
+   allowing the later concept-tuning rules to undo tablet and mobile layouts. */
+@media (max-width: 1050px) {
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav {
+    height: 82px;
+    gap: 12px;
+  }
+  .brand {
+    min-width: 0;
+    flex: 1;
+  }
+  .links {
+    display: none;
+    position: absolute;
+    top: 82px;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: #fff;
+    padding: 15px 22px 22px;
+    box-shadow: var(--shadow);
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .links.open {
+    display: flex;
+  }
+  .links a {
+    padding: 10px;
+  }
+  .links a:first-child {
+    text-align: center;
+  }
+  .nav > .cta {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav {
+    height: 74px;
+    gap: 10px;
+  }
+  .brand {
+    min-width: 0;
+    max-width: calc(100% - 54px);
+  }
+  .brand-name {
+    font-size: 18px;
+  }
+  .brand-name small {
+    font-size: 10px;
+  }
+  .brand-tag {
+    font-size: 9px;
+  }
+  .links {
+    top: 74px;
+  }
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero,
+  .hero .wrap {
+    min-height: 430px;
+  }
+  .hero-copy {
+    max-width: min(430px, 100%);
+    padding: 55px 0 60px;
+  }
+  .hero h1 {
+    font-size: 46px;
+  }
+  .enroll-sticker {
+    width: 120px;
+    height: 116px;
+    right: 5%;
+    top: 12px;
+    border-width: 4px;
+  }
+  .enroll-sticker span {
+    font-size: 25px;
+  }
+  .enroll-sticker b {
+    font-size: 17px;
+  }
+  .enroll-sticker strong {
+    font-size: 25px;
+  }
+  .quickbar .wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quick {
+    font-size: 12px;
+  }
+  .quick-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 430px) {
+  .hero h1 {
+    font-size: 40px;
+  }
+  .enroll-sticker {
+    width: 108px;
+    height: 106px;
+  }
+  .enroll-sticker b {
+    font-size: 15px;
+  }
+  .enroll-sticker strong {
+    font-size: 22px;
+  }
+}
