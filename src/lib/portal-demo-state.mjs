@@ -144,3 +144,76 @@ export function getUpcomingTasks(value, className, limit = 3) {
     .sort((a, b) => a.due.localeCompare(b.due) || a.id - b.id)
     .slice(0, limit);
 }
+
+
+const isValidDemoDate = (value) => {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+/**
+ * Migrates legacy tasks to the default demo class and discards malformed rows.
+ *
+ * @param {unknown} value
+ * @returns {DemoTask[] | null}
+ */
+export function normalizeTasks(value) {
+  if (!Array.isArray(value)) return null;
+
+  return value
+    .filter((task) =>
+      typeof task === "object" &&
+      task !== null &&
+      !Array.isArray(task) &&
+      Number.isSafeInteger(task.id) &&
+      typeof task.title === "string" &&
+      task.title.trim().length > 0 &&
+      typeof task.subject === "string" &&
+      typeof task.due === "string" &&
+      isValidDemoDate(task.due) &&
+      typeof task.done === "boolean"
+    )
+    .map((task) => ({
+      id: task.id,
+      title: task.title,
+      subject: task.subject,
+      due: task.due,
+      done: task.done,
+      className: validClassNames.has(task.className) ? task.className : "3º ano · Turma A",
+    }));
+}
+
+/**
+ * Validates saved school events and preserves events with known audiences.
+ * Unknown or legacy audiences remain visible to all demo classes.
+ *
+ * @param {unknown} value
+ * @returns {SchoolEvent[] | null}
+ */
+export function normalizeEvents(value) {
+  if (!Array.isArray(value)) return null;
+
+  return value
+    .filter((event) =>
+      typeof event === "object" &&
+      event !== null &&
+      !Array.isArray(event) &&
+      Number.isSafeInteger(event.id) &&
+      typeof event.title === "string" &&
+      event.title.trim().length > 0 &&
+      typeof event.date === "string" &&
+      isValidDemoDate(event.date) &&
+      typeof event.time === "string" &&
+      /^([01]\\d|2[0-3]):[0-5]\\d$/.test(event.time) &&
+      typeof event.description === "string"
+    )
+    .map((event) => ({
+      id: event.id,
+      title: event.title,
+      date: event.date,
+      time: event.time,
+      audience: validAudiences.has(event.audience) ? event.audience : "Todas as turmas",
+      description: event.description,
+    }));
+}
