@@ -28,6 +28,28 @@ const initialTasks: Task[] = [
   { id: 3, title: "Conhecendo a natureza", subject: "Ciências", due: "2026-12-18", done: true, className: "5º ano · Turma B" },
 ];
 
+function normalizeMaterials(value: unknown): Material[] | null {
+  if (!Array.isArray(value)) return null;
+
+  return value
+    .filter((item): item is Record<string, unknown> =>
+      typeof item === "object" &&
+      item !== null &&
+      !Array.isArray(item) &&
+      typeof item.id === "number" &&
+      typeof item.title === "string" &&
+      typeof item.subject === "string" &&
+      typeof item.description === "string"
+    )
+    .map(item => ({
+      id: item.id as number,
+      title: item.title as string,
+      subject: item.subject as string,
+      description: item.description as string,
+      className: typeof item.className === "string" ? item.className : "3º ano · Turma A",
+    }));
+}
+
 export default function PortalDemo({ role }: { role: Role }) {
   const isTeacher = role === "docente";
   const [tab, setTab] = useState("inicio");
@@ -61,7 +83,8 @@ export default function PortalDemo({ role }: { role: Role }) {
         const data = JSON.parse(raw);
         if (Array.isArray(data.notices)) setNotices(data.notices);
         if (Array.isArray(data.tasks)) setTasks(data.tasks);
-        if (Array.isArray(data.materials)) setMaterials(data.materials);
+        const restoredMaterials = normalizeMaterials(data.materials);
+        if (restoredMaterials) setMaterials(restoredMaterials);
         if (Array.isArray(data.events)) setEvents(data.events);
       }
     } catch { /* A demonstração continua com dados de exemplo. */ }
@@ -82,7 +105,8 @@ export default function PortalDemo({ role }: { role: Role }) {
         const data = JSON.parse(event.newValue);
         if (Array.isArray(data.notices)) setNotices(data.notices);
         if (Array.isArray(data.tasks)) setTasks(data.tasks);
-        if (Array.isArray(data.materials)) setMaterials(data.materials);
+        const syncedMaterials = normalizeMaterials(data.materials);
+        if (syncedMaterials) setMaterials(syncedMaterials);
         if (Array.isArray(data.events)) setEvents(data.events);
       } catch { /* Mantém os dados atuais se outra aba gravar conteúdo inválido. */ }
     }
