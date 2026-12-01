@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { normalizeMaterials, normalizeNotices } from "../src/lib/portal-demo-state.mjs";
+import { getNoticesForAudience, normalizeMaterials, normalizeNotices } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -131,4 +131,23 @@ test("discards malformed notices but keeps valid entries", () => {
   assert.deepEqual(result, [
     { id: 14, title: "Válido", body: "Mensagem.", date: "Hoje", audience: "Todas as turmas" },
   ]);
+});
+
+
+test("shows only class notices and notices addressed to all classes", () => {
+  const notices = [
+    { id: 1, title: "Geral", body: "Todas as turmas.", date: "Hoje", audience: "Todas as turmas" },
+    { id: 2, title: "3º ano", body: "Turma A.", date: "Hoje", audience: "3º ano · Turma A" },
+    { id: 3, title: "4º ano", body: "Outra turma.", date: "Hoje", audience: "4º ano · Turma A" },
+  ];
+
+  assert.deepEqual(
+    getNoticesForAudience(notices, "3º ano · Turma A").map((notice) => notice.id),
+    [1, 2],
+  );
+});
+
+test("returns an empty list for an invalid notice collection", () => {
+  assert.deepEqual(getNoticesForAudience(null, "3º ano · Turma A"), []);
+  assert.deepEqual(getNoticesForAudience({}, "3º ano · Turma A"), []);
 });
