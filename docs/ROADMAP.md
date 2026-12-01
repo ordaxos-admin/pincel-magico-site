@@ -21,14 +21,15 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Portal do Aluno: atividades, busca, marcar atividade concluída, comunicados, calendário e materiais.
 - [x] Portal do Docente: turmas demonstrativas, atividades, acompanhamento, comunicados, agenda escolar e publicação de materiais.
 - [x] Publicação de atividades e materiais vinculada à turma selecionada.
+- [x] Comunicados com público por turma ou todas as turmas, com migração compatível dos avisos antigos.
 - [x] Portal do Aluno: materiais e eventos filtrados pela turma demonstrativa e calendário com prazos e eventos coletivos.
 - [x] Dados de demonstração compartilhados no navegador por localStorage e sincronizados entre abas.
 - [x] Migração dos materiais antigos sem turma para a turma demonstrativa padrão.
 - [x] Avisos explícitos de que os dados são fictícios e não oficiais.
 - [x] Links de acesso aos portais incluídos no site institucional.
 - [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
-- [x] Seis testes unitários adicionados para normalização, migração, turmas inválidas e entradas malformadas.
-- [x] Workflow #19 aprovado no commit `6b0ee3d`: 30 testes, TypeScript e build de produção aprovados em Node 24.22.3.
+- [x] Onze testes unitários para normalização, migração de materiais e comunicados, públicos inválidos e entradas malformadas.
+- [x] Workflow #20 aprovado no commit `43b1d58`: 30 testes, TypeScript e build de produção aprovados em Node 24.22.3. O novo ajuste de comunicados está aguardando validação no próximo workflow.
 
 ### Histórico de validação
 
