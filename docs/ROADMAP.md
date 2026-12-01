@@ -27,7 +27,7 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Avisos explícitos de que os dados são fictícios e não oficiais.
 - [x] Links de acesso aos portais incluídos no site institucional.
 - [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
-- [x] Cinco testes unitários adicionados para normalização e migração de materiais.
+- [x] Seis testes unitários adicionados para normalização, migração, turmas inválidas e entradas malformadas.
 - [ ] Execução aprovada do workflow na versão atual de main (ainda sem resultado confirmado).
 
 ### Histórico de validação
