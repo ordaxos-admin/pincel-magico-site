@@ -46,8 +46,9 @@ O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e bu
 ## Pendências operacionais da demonstração (01/12/2026)
 
 - [ ] Inspeção visual real em navegador nos três caminhos: site institucional, Portal do Aluno e Portal do Docente; validar desktop, tablet e celular, navegação por teclado, foco visível, menu e salto para o conteúdo.
-- [ ] Resolver o vínculo do projeto Vercel `pincel-magico-site` com este repositório GitHub antes de solicitar ou avaliar previews. A consulta de implantação de 01/12/2026 não encontrou deployment associado ao repositório/commit `45122e0`.
-- [ ] Após o vínculo ser autorizado/configurado, gerar um preview e registrar URL, commit e resultado da inspeção visual. Não publicar em produção sem autorização explícita.
+- [ ] Vercel: o projeto `pincel-magico-site` existe na equipe OrdaX Systems e há um deployment `READY` em staging (`dpl_A5xvdei2ZYmZMsPXXsqELmJYua37`). Porém, o deployment não informa repositório, branch ou SHA de commit, e o projeto não aparece vinculado ao repositório `ordaxos-admin/pincel-magico-site`. Portanto, ainda não é possível provar que esse preview representa a `main` atual.
+- [ ] Configurar/autorizar a integração GitHub–Vercel do projeto existente, sem criar projeto duplicado. Depois, gerar um preview associado ao commit atual e registrar URL, SHA e resultado da inspeção visual.
+- [ ] Não promover o staging para produção nem alterar domínios sem autorização explícita.
 
 ## Próxima evolução do frontend
 
