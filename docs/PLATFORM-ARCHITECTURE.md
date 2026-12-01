@@ -18,9 +18,11 @@ Site institucional e protótipos frontend do Portal do Aluno e Portal do Docente
 - Componente compartilhado de portal com variação de experiência por perfil demonstrativo.
 - Estado local via React e persistência opcional em `localStorage`.
 - As duas áreas leem o mesmo conjunto de dados demonstrativos no navegador, permitindo visualizar no Portal do Aluno atividades, comunicados, materiais e eventos criados no Portal do Docente.
-- Atividades e materiais são associados à turma selecionada pelo docente; o calendário do aluno reúne prazos e eventos destinados à turma demonstrativa do 3º ano A ou a todas as turmas.
+- Atividades e materiais são associados à turma selecionada pelo docente; comunicados podem ser destinados a uma turma específica ou a todas as turmas.
+- O aluno do 3º ano A recebe apenas comunicados, materiais e eventos destinados à sua turma ou a todas as turmas.
 - A sincronização entre abas usa o evento `storage`; a escrita feita em cada aba continua atualizando seu próprio estado React.
 - Materiais persistidos no formato anterior são normalizados durante a leitura inicial e a sincronização, atribuindo a turma demonstrativa padrão aos registros antigos sem turma.
+- Comunicados antigos sem público são migrados como "Todas as turmas"; públicos desconhecidos também recebem esse padrão para não ocultar avisos já salvos.
 - Os dados iniciais são sintéticos e ficam identificados visualmente como demonstração.
 - Formulários, busca, navegação, marcação de atividades, visualização de materiais e restauração do estado de exemplo funcionam no frontend.
 - Testes unitários da normalização estão em `tests/portal-demo-state.test.mjs`; o workflow `Validate site` executa testes, TypeScript e build para `main` e pull requests.
