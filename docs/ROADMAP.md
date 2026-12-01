@@ -27,10 +27,12 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Migração dos materiais antigos sem turma para a turma demonstrativa padrão.
 - [x] Avisos explícitos de que os dados são fictícios e não oficiais.
 - [x] Ações repetidas dos portais identificam o item associado para leitores de tela; o estado de salvamento é anunciado por região de status.
+- [x] Formulários de novas atividades e eventos recebem datas iniciais relativas ao dia local, sem valores fixos que envelhecem.
 - [x] Links de acesso aos portais incluídos no site institucional.
 - [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
-- [x] Vinte testes unitários de normalização, migração, filtragem por turma, seleção de atividades pendentes e validação de datas/horários de eventos.
-- [x] Workflow #54 aprovado no commit `8e8aa25`: 44 testes (0 falhas), TypeScript e build de produção aprovados em Node 24.22.3, incluindo calendário com datas completas e ações acessíveis.
+- [x] Vinte e dois testes unitários de normalização, migração, filtragem por turma, seleção de atividades pendentes, datas locais e validação de datas/horários de eventos.
+- [x] Workflow #60 aprovado no commit `9134ebb`: 46 testes (0 falhas), TypeScript e build de produção aprovados em Node 24.22.3; inclui datas iniciais relativas ao dia local nos formulários.
+- [x] Workflow #57 aprovado no commit `73c6e06`: testes, TypeScript e build de produção aprovados após a inclusão da remoção de comunicados.
 
 ### Histórico de validação
 
@@ -38,7 +40,7 @@ O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e bu
 
 ## Próxima evolução do frontend
 
-1. Confirmar a execução do workflow na versão atual e corrigir qualquer falha de teste, TypeScript ou build.
+1. [x] Confirmar a execução do workflow na versão atual e corrigir qualquer falha de teste, TypeScript ou build.
 2. Fazer uma passada visual responsiva nos portais e no site institucional, priorizando navegação em celular.
 3. Ajustar conteúdo, nomenclaturas e fluxos com base no feedback da direção, sem exigir dados pessoais para a demonstração.
 4. Manter o escopo enxuto e não criar módulos que não serão apresentados ou utilizados.
