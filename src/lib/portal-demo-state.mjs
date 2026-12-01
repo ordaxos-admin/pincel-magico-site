@@ -38,3 +38,43 @@ export function normalizeMaterials(value) {
       className: validClassNames.has(item.className) ? item.className : "3º ano · Turma A",
     }));
 }
+
+/**
+ * @typedef {Object} DemoNotice
+ * @property {number} id
+ * @property {string} title
+ * @property {string} body
+ * @property {string} date
+ * @property {string} audience
+ */
+
+const validAudiences = new Set([...validClassNames, "Todas as turmas"]);
+
+/**
+ * Migrates legacy notices to the all-classes audience while preserving
+ * explicitly assigned audiences for current records.
+ *
+ * @param {unknown} value
+ * @returns {DemoNotice[] | null}
+ */
+export function normalizeNotices(value) {
+  if (!Array.isArray(value)) return null;
+
+  return value
+    .filter((item) =>
+      typeof item === "object" &&
+      item !== null &&
+      !Array.isArray(item) &&
+      Number.isSafeInteger(item.id) &&
+      typeof item.title === "string" &&
+      typeof item.body === "string" &&
+      typeof item.date === "string"
+    )
+    .map((item) => ({
+      id: item.id,
+      title: item.title,
+      body: item.body,
+      date: item.date,
+      audience: validAudiences.has(item.audience) ? item.audience : "Todas as turmas",
+    }));
+}
