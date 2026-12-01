@@ -18,7 +18,7 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Site institucional em /pincelmagico.
 - [x] Rotas demonstrativas /pincelmagico/portal/aluno e /pincelmagico/portal/docente.
 - [x] Navegação interna entre áreas dos dois portais.
-- [x] Portal do Aluno: atividades, busca, marcar atividade concluída, comunicados, calendário e materiais.
+- [x] Portal do Aluno: atividades, busca, marcar atividade concluída, comunicados, calendário e materiais; página inicial prioriza tarefas pendentes pelo prazo.
 - [x] Portal do Docente: turmas demonstrativas, atividades, acompanhamento, comunicados, agenda escolar e publicação de materiais.
 - [x] Publicação de atividades e materiais vinculada à turma selecionada.
 - [x] Comunicados com público por turma ou todas as turmas, com migração compatível dos avisos antigos.
@@ -29,11 +29,11 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Links de acesso aos portais incluídos no site institucional.
 - [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
 - [x] Quinze testes unitários para normalização, migração, filtragem por turma e seleção de atividades pendentes por prazo, além de públicos inválidos e entradas malformadas.
-- [x] Workflow #31 aprovado no commit `fcdd1dd`: 37 testes (0 falhas), TypeScript e build de produção aprovados em Node 24.22.3, incluindo o filtro de comunicados por turma.
+- [x] Workflow #38 aprovado no commit `3268758`: 39 testes (0 falhas), TypeScript e build de produção aprovados em Node 24.22.3, incluindo filtro por turma e ordenação de atividades pendentes.
 
 ### Histórico de validação
 
-O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e build aprovados. Após atualizar as actions para v7 e Node 24, o commit `6b0ee3d` foi validado pelo workflow #19. O commit `42be96c` foi validado pelo workflow #26 com 35 testes. A versão atual, no commit `fcdd1dd`, foi validada pelo workflow #31: `npm ci`, 37 testes (0 falhas), TypeScript e build de produção concluíram com sucesso em Node 24.22.3. O build gerou as rotas institucional, aluno e docente; não houve aviso de runtime Node 20.
+O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e build aprovados. Após atualizar as actions para v7 e Node 24, o commit `6b0ee3d` foi validado pelo workflow #19. O commit `42be96c` foi validado pelo workflow #26 com 35 testes. A versão anterior, no commit `fcdd1dd`, foi validada pelo workflow #31 com 37 testes. A versão atual, no commit `3268758`, foi validada pelo workflow #38: `npm ci`, 39 testes (0 falhas), TypeScript e build de produção concluíram com sucesso em Node 24.22.3. O build gerou as rotas institucional, aluno e docente; não houve aviso de runtime Node 20.
 
 ## Próxima evolução do frontend
 
