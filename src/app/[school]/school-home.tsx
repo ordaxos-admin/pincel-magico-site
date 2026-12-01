@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const asset = (name: string) => `/assets/${name}`;
 const Icon = ({ name, className = "ui-icon" }: { name: string; className?: string }) => (
@@ -9,13 +9,17 @@ const Icon = ({ name, className = "ui-icon" }: { name: string; className?: strin
 
 export default function SchoolHome() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape" && menuOpen) {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [menuOpen]);
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -40,7 +44,7 @@ export default function SchoolHome() {
             <a href="#inicio" onClick={closeMenu}>Início</a><a href="#escola" onClick={closeMenu}>A Escola</a><a href="#ensino" onClick={closeMenu}>Ensino</a><a href="#estrutura" onClick={closeMenu}>Nossa Estrutura</a><a href="#atividades" onClick={closeMenu}>Atividades</a><a href="#galeria" onClick={closeMenu}>Galeria</a><a href="#noticias" onClick={closeMenu}>Notícias</a><a href="#contato" onClick={closeMenu}>Contato</a>
           </nav>
           <a className="cta" href="#matriculas"><Icon name="cap" className="btn-icon" /> Matrículas</a>
-          <button className="menu" type="button" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-controls="navlinks" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Icon name="menu" className="btn-icon" /></button>
+          <button ref={menuButtonRef} className="menu" type="button" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-controls="navlinks" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Icon name="menu" className="btn-icon" /></button>
         </div>
       </header>
       <main id="conteudo">
