@@ -26,6 +26,7 @@ Site institucional e protótipos frontend do Portal do Aluno e Portal do Docente
 - Atividades e eventos são normalizados ao restaurar ou sincronizar dados do navegador; registros incompletos e datas/horários inválidos são descartados, tarefas sem turma são associadas à turma demonstrativa padrão e eventos com público desconhecido ficam disponíveis para todas as turmas.
 - Os dados iniciais são sintéticos e ficam identificados visualmente como demonstração.
 - Formulários, busca, navegação, marcação de atividades, visualização de materiais e restauração do estado de exemplo funcionam no frontend.
+- Ações repetidas em listas têm nomes acessíveis contextualizados pelo item; a confirmação de salvamento usa uma região de status anunciável.
 - Testes unitários da normalização estão em `tests/portal-demo-state.test.mjs`; o workflow `Validate site` executa testes, TypeScript e build para `main` e pull requests.
 
 ## Limites explícitos
