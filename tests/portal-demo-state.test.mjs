@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getNoticesForAudience, normalizeMaterials, normalizeNotices } from "../src/lib/portal-demo-state.mjs";
+import { getNoticesForAudience, getUpcomingTasks, normalizeMaterials, normalizeNotices } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -150,4 +150,32 @@ test("shows only class notices and notices addressed to all classes", () => {
 test("returns an empty list for an invalid notice collection", () => {
   assert.deepEqual(getNoticesForAudience(null, "3º ano · Turma A"), []);
   assert.deepEqual(getNoticesForAudience({}, "3º ano · Turma A"), []);
+});
+
+
+test("selects pending tasks for one class in nearest-due-date order", () => {
+  const tasks = [
+    { id: 1, title: "Mais tarde", subject: "Ciências", due: "2026-12-20", done: false, className: "3º ano · Turma A" },
+    { id: 2, title: "Já concluída", subject: "História", due: "2026-12-02", done: true, className: "3º ano · Turma A" },
+    { id: 3, title: "Outra turma", subject: "Matemática", due: "2026-12-03", done: false, className: "4º ano · Turma A" },
+    { id: 4, title: "Prazo próximo", subject: "Português", due: "2026-12-05", done: false, className: "3º ano · Turma A" },
+    { id: 5, title: "Prazo intermediário", subject: "Matemática", due: "2026-12-10", done: false, className: "3º ano · Turma A" },
+    { id: 6, title: "Data inválida", subject: "Ciências", due: "2026-99-99", done: false, className: "3º ano · Turma A" },
+  ];
+
+  assert.deepEqual(
+    getUpcomingTasks(tasks, "3º ano · Turma A").map((task) => task.id),
+    [4, 5, 1],
+  );
+});
+
+test("limits upcoming tasks and safely handles invalid input", () => {
+  const tasks = [
+    { id: 1, title: "Primeira", subject: "Português", due: "2026-12-05", done: false, className: "3º ano · Turma A" },
+    { id: 2, title: "Segunda", subject: "Matemática", due: "2026-12-06", done: false, className: "3º ano · Turma A" },
+  ];
+
+  assert.deepEqual(getUpcomingTasks(tasks, "3º ano · Turma A", 1).map((task) => task.id), [1]);
+  assert.deepEqual(getUpcomingTasks(null, "3º ano · Turma A"), []);
+  assert.deepEqual(getUpcomingTasks(tasks, "3º ano · Turma A", 0), []);
 });
