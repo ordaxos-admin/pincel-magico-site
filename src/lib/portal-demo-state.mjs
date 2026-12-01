@@ -78,3 +78,22 @@ export function normalizeNotices(value) {
       audience: validAudiences.has(item.audience) ? item.audience : "Todas as turmas",
     }));
 }
+
+
+/**
+ * Returns only notices visible to a class, including notices addressed to all
+ * classes. An invalid collection safely produces an empty list.
+ *
+ * @param {unknown} value
+ * @param {string} audience
+ * @returns {DemoNotice[]}
+ */
+export function getNoticesForAudience(value, audience) {
+  if (!Array.isArray(value) || typeof audience !== "string") return [];
+
+  return value.filter((notice) =>
+    typeof notice === "object" &&
+    notice !== null &&
+    (notice.audience === audience || notice.audience === "Todas as turmas")
+  );
+}
