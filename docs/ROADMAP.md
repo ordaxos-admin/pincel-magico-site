@@ -19,19 +19,26 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Rotas demonstrativas /pincelmagico/portal/aluno e /pincelmagico/portal/docente.
 - [x] Navegação interna entre áreas dos dois portais.
 - [x] Portal do Aluno: atividades, busca, marcar atividade concluída, comunicados, calendário e materiais.
-- [x] Portal do Docente: turmas demonstrativas, atividades, comunicados e formulários de publicação.
-- [x] Dados de demonstração compartilhados no navegador por localStorage.
+- [x] Portal do Docente: turmas demonstrativas, atividades, acompanhamento, comunicados, agenda escolar e publicação de materiais.
+- [x] Publicação de atividades e materiais vinculada à turma selecionada.
+- [x] Portal do Aluno: materiais e eventos filtrados pela turma demonstrativa e calendário com prazos e eventos coletivos.
+- [x] Dados de demonstração compartilhados no navegador por localStorage e sincronizados entre abas.
+- [x] Migração dos materiais antigos sem turma para a turma demonstrativa padrão.
 - [x] Avisos explícitos de que os dados são fictícios e não oficiais.
 - [x] Links de acesso aos portais incluídos no site institucional.
-- [x] 24 testes automatizados aprovados na última execução.
-- [x] TypeScript aprovado na última execução.
-- [x] Build de produção aprovado na última execução.
+- [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
+- [x] Cinco testes unitários adicionados para normalização e migração de materiais.
+- [ ] Execução aprovada do workflow na versão atual de main (ainda sem resultado confirmado).
+
+### Histórico de validação
+
+A base anterior, no commit `1d39160`, havia passado por 24 testes, TypeScript e build local. Essa validação antecede as alterações recentes e não deve ser usada como aprovação da versão atual. Os novos cinco testes e o build da versão atual dependem da execução do workflow.
 
 ## Próxima evolução do frontend
 
-1. Refinar responsividade e fidelidade visual dos portais com base na apresentação.
-2. Completar interações de calendário, materiais e estados vazios conforme feedback da direção.
-3. Revisar conteúdo, nomenclaturas e fluxos reais com a escola, sem exigir dados pessoais para a demonstração.
+1. Confirmar a execução do workflow na versão atual e corrigir qualquer falha de teste, TypeScript ou build.
+2. Fazer uma passada visual responsiva nos portais e no site institucional, priorizando navegação em celular.
+3. Ajustar conteúdo, nomenclaturas e fluxos com base no feedback da direção, sem exigir dados pessoais para a demonstração.
 4. Manter o escopo enxuto e não criar módulos que não serão apresentados ou utilizados.
 
 ## Fora do escopo desta etapa
