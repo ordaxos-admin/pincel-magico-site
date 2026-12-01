@@ -135,7 +135,7 @@ export function getUpcomingTasks(value, className, limit = 3) {
         typeof task.done !== "boolean" ||
         task.done ||
         task.className !== className ||
-        !/^\d{4}-\\d{2}-\\d{2}$/.test(task.due)
+        !/^\d{4}-\d{2}-\d{2}$/.test(task.due)
       ) return false;
 
       const date = new Date(task.due + "T00:00:00.000Z");
