@@ -10,6 +10,7 @@ Site institucional e protótipos frontend do Portal do Aluno e Portal do Docente
 - `/pincelmagico/portal/aluno`: demonstração aberta do Portal do Aluno.
 - `/pincelmagico/portal/docente`: demonstração aberta do Portal do Docente.
 - `/`: não lista escolas.
+- As rotas de portal validam o segmento `[school]` contra o registro ativo; slugs desconhecidos retornam `notFound`.
 
 ## Implementação demonstrativa
 
