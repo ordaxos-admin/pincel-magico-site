@@ -23,6 +23,7 @@ Site institucional e protótipos frontend do Portal do Aluno e Portal do Docente
 - A sincronização entre abas usa o evento `storage`; a escrita feita em cada aba continua atualizando seu próprio estado React.
 - Materiais persistidos no formato anterior são normalizados durante a leitura inicial e a sincronização, atribuindo a turma demonstrativa padrão aos registros antigos sem turma.
 - Comunicados antigos sem público são migrados como "Todas as turmas"; públicos desconhecidos também recebem esse padrão para não ocultar avisos já salvos.
+- Atividades e eventos são normalizados ao restaurar ou sincronizar dados do navegador; registros incompletos e datas/horários inválidos são descartados, tarefas sem turma são associadas à turma demonstrativa padrão e eventos com público desconhecido ficam disponíveis para todas as turmas.
 - Os dados iniciais são sintéticos e ficam identificados visualmente como demonstração.
 - Formulários, busca, navegação, marcação de atividades, visualização de materiais e restauração do estado de exemplo funcionam no frontend.
 - Testes unitários da normalização estão em `tests/portal-demo-state.test.mjs`; o workflow `Validate site` executa testes, TypeScript e build para `main` e pull requests.
