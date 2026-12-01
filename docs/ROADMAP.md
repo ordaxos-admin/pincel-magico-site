@@ -43,6 +43,12 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 
 O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e build aprovados. Após atualizar as actions para v7 e Node 24, o commit `6b0ee3d` foi validado pelo workflow #19. O commit `42be96c` foi validado pelo workflow #26 com 35 testes. A versão anterior, no commit `fcdd1dd`, foi validada pelo workflow #31 com 37 testes. A versão anterior, no commit `3268758`, foi validada pelo workflow #38 com 39 testes. A versão anterior, no commit `067c71d`, foi validada pelo workflow #46 com 44 testes. A versão atual, no commit `8e8aa25`, foi validada pelo workflow #54: `npm ci`, 44 testes (0 falhas), TypeScript e build de produção concluíram com sucesso em Node 24.22.3. O build gerou as rotas institucional, aluno e docente; não houve aviso de runtime Node 20.
 
+## Pendências operacionais da demonstração (01/12/2026)
+
+- [ ] Inspeção visual real em navegador nos três caminhos: site institucional, Portal do Aluno e Portal do Docente; validar desktop, tablet e celular, navegação por teclado, foco visível, menu e salto para o conteúdo.
+- [ ] Resolver o vínculo do projeto Vercel `pincel-magico-site` com este repositório GitHub antes de solicitar ou avaliar previews. A consulta de implantação de 01/12/2026 não encontrou deployment associado ao repositório/commit `45122e0`.
+- [ ] Após o vínculo ser autorizado/configurado, gerar um preview e registrar URL, commit e resultado da inspeção visual. Não publicar em produção sem autorização explícita.
+
 ## Próxima evolução do frontend
 
 1. [x] Confirmar a execução do workflow na versão atual e corrigir qualquer falha de teste, TypeScript ou build.
