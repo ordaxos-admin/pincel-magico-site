@@ -2,18 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./portal-demo.module.css";
+import { normalizeMaterials, type DemoMaterial } from "@/lib/portal-demo-state.mjs";
 
 type Role = "aluno" | "docente";
 type Notice = { id: number; title: string; body: string; date: string };
 type Task = { id: number; title: string; subject: string; due: string; done: boolean; className?: string };
-type Material = { id: number; title: string; subject: string; description: string; className: string };
 type SchoolEvent = { id: number; title: string; date: string; time: string; audience: string; description: string };
 
 const initialNotices: Notice[] = [
   { id: 1, title: "Bem-vindos ao portal demonstrativo", body: "Este espaço apresenta como a escola poderá compartilhar informações com as famílias.", date: "Hoje" },
   { id: 2, title: "Projeto de leitura", body: "Exemplo de comunicado: acompanhe as atividades de leitura da turma nesta área.", date: "Ontem" },
 ];
-const initialMaterials: Material[] = [
+const initialMaterials: DemoMaterial[] = [
   { id: 1, title: "Caderno de leitura", subject: "Língua Portuguesa", description: "Leia o texto escolhido em sala e registre três ideias principais.", className: "3º ano · Turma A" },
   { id: 2, title: "Desafios com números", subject: "Matemática", description: "Pratique adição e subtração usando situações do cotidiano.", className: "3º ano · Turma A" },
   { id: 3, title: "Pequenos exploradores", subject: "Ciências", description: "Observe uma planta e descreva o que ela precisa para crescer.", className: "3º ano · Turma A" },
@@ -28,27 +28,7 @@ const initialTasks: Task[] = [
   { id: 3, title: "Conhecendo a natureza", subject: "Ciências", due: "2026-12-18", done: true, className: "5º ano · Turma B" },
 ];
 
-function normalizeMaterials(value: unknown): Material[] | null {
-  if (!Array.isArray(value)) return null;
 
-  return value
-    .filter((item): item is Record<string, unknown> =>
-      typeof item === "object" &&
-      item !== null &&
-      !Array.isArray(item) &&
-      typeof item.id === "number" &&
-      typeof item.title === "string" &&
-      typeof item.subject === "string" &&
-      typeof item.description === "string"
-    )
-    .map(item => ({
-      id: item.id as number,
-      title: item.title as string,
-      subject: item.subject as string,
-      description: item.description as string,
-      className: typeof item.className === "string" ? item.className : "3º ano · Turma A",
-    }));
-}
 
 export default function PortalDemo({ role }: { role: Role }) {
   const isTeacher = role === "docente";
