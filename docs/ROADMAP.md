@@ -28,11 +28,11 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Links de acesso aos portais incluídos no site institucional.
 - [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
 - [x] Seis testes unitários adicionados para normalização, migração, turmas inválidas e entradas malformadas.
-- [ ] Execução aprovada do workflow na versão atual de main (ainda sem resultado confirmado).
+- [x] Workflow #19 aprovado no commit `6b0ee3d`: 30 testes, TypeScript e build de produção aprovados em Node 24.22.3.
 
 ### Histórico de validação
 
-A base anterior, no commit `1d39160`, havia passado por 24 testes, TypeScript e build local. Essa validação antecede as alterações recentes e não deve ser usada como aprovação da versão atual. Os novos cinco testes e o build da versão atual dependem da execução do workflow.
+O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e build aprovados. Após atualizar as actions para v7 e Node 24, o commit `6b0ee3d` foi validado novamente pelo workflow #19: `npm ci`, 30 testes (0 falhas), TypeScript e build de produção concluíram com sucesso. O build gerou as rotas institucional, aluno e docente. A execução não apresentou o aviso de runtime Node 20.
 
 ## Próxima evolução do frontend
 
