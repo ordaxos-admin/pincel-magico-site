@@ -146,8 +146,27 @@ export function getUpcomingTasks(value, className, limit = 3) {
 }
 
 
+/**
+ * @typedef {Object} DemoTask
+ * @property {number} id
+ * @property {string} title
+ * @property {string} subject
+ * @property {string} due
+ * @property {boolean} done
+ * @property {string} className
+ */
+
+/**
+ * @typedef {Object} SchoolEvent
+ * @property {number} id
+ * @property {string} title
+ * @property {string} date
+ * @property {string} time
+ * @property {string} audience
+ * @property {string} description
+ */
 const isValidDemoDate = (value) => {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
@@ -205,7 +224,7 @@ export function normalizeEvents(value) {
       typeof event.date === "string" &&
       isValidDemoDate(event.date) &&
       typeof event.time === "string" &&
-      /^([01]\\d|2[0-3]):[0-5]\\d$/.test(event.time) &&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(event.time) &&
       typeof event.description === "string"
     )
     .map((event) => ({
