@@ -26,6 +26,7 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Dados de demonstração compartilhados no navegador por localStorage e sincronizados entre abas, com validação de atividades e eventos persistidos.
 - [x] Migração dos materiais antigos sem turma para a turma demonstrativa padrão.
 - [x] Avisos explícitos de que os dados são fictícios e não oficiais.
+- [x] Ações repetidas dos portais identificam o item associado para leitores de tela; o estado de salvamento é anunciado por região de status.
 - [x] Links de acesso aos portais incluídos no site institucional.
 - [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
 - [x] Vinte testes unitários de normalização, migração, filtragem por turma, seleção de atividades pendentes e validação de datas/horários de eventos.
