@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./portal-demo.module.css";
-import { getNoticesForAudience, normalizeMaterials, normalizeNotices } from "@/lib/portal-demo-state.mjs";
+import { getNoticesForAudience, getUpcomingTasks, normalizeMaterials, normalizeNotices } from "@/lib/portal-demo-state.mjs";
 
 type Role = "aluno" | "docente";
 type Material = { id: number; title: string; subject: string; description: string; className: string };
@@ -108,6 +108,7 @@ export default function PortalDemo({ role }: { role: Role }) {
 
   const studentTasks = tasks.filter(task => task.className === "3º ano · Turma A");
   const studentNotices = getNoticesForAudience(notices, "3º ano · Turma A");
+  const upcomingStudentTasks = getUpcomingTasks(studentTasks, "3º ano · Turma A");
   const filteredTasks = useMemo(() => tasks.filter((task) =>
     (isTeacher ? task.className === selectedClass : task.className === "3º ano · Turma A") && (task.title + " " + task.subject).toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR"))
   ), [tasks, query, isTeacher, selectedClass]);
@@ -171,7 +172,7 @@ export default function PortalDemo({ role }: { role: Role }) {
             <div className={styles.stats}>
               {(isTeacher ? [["3","Turmas de exemplo"],[tasks.length.toString(),"Atividades"],[notices.length.toString(),"Comunicados"]] : [[studentTasks.filter(t=>!t.done).length.toString(),"Atividades pendentes"],[studentTasks.filter(t=>t.done).length.toString(),"Concluídas"],[studentNotices.length.toString(),"Comunicados"]]).map(([n,l])=><article className={styles.stat} key={l}><b>{n}</b><span>{l}</span></article>)}
             </div>
-            <div className={styles.columns}><article className={styles.card}><div className={styles.cardHead}><h2>Comunicados recentes</h2><button onClick={()=>setTab("comunicados")}>Ver todos</button></div>{(isTeacher ? notices : studentNotices).slice(0,3).map(n=><div className={styles.listItem} key={n.id}><span className={styles.bullet}>✦</span><div><b>{n.title}</b><p>{n.body}</p><small>{n.date}{isTeacher ? " · " + n.audience : ""}</small></div></div>)}</article><article className={styles.card}><div className={styles.cardHead}><h2>{isTeacher ? "Atalhos do docente" : "Próximas atividades"}</h2></div>{isTeacher ? <><button className={styles.action} onClick={()=>setTab("publicar")}>＋ Publicar comunicado ou atividade</button><button className={styles.action} onClick={()=>setTab("turmas")}>▦ Consultar minhas turmas</button></> : studentTasks.slice(0,3).map(t=><div className={styles.miniTask} key={t.id}><b>{t.title}</b><small>{t.subject} · {formatDue(t.due)}</small></div>)}</article></div>
+            <div className={styles.columns}><article className={styles.card}><div className={styles.cardHead}><h2>Comunicados recentes</h2><button onClick={()=>setTab("comunicados")}>Ver todos</button></div>{(isTeacher ? notices : studentNotices).slice(0,3).map(n=><div className={styles.listItem} key={n.id}><span className={styles.bullet}>✦</span><div><b>{n.title}</b><p>{n.body}</p><small>{n.date}{isTeacher ? " · " + n.audience : ""}</small></div></div>)}</article><article className={styles.card}><div className={styles.cardHead}><h2>{isTeacher ? "Atalhos do docente" : "Próximas atividades"}</h2></div>{isTeacher ? <><button className={styles.action} onClick={()=>setTab("publicar")}>＋ Publicar comunicado ou atividade</button><button className={styles.action} onClick={()=>setTab("turmas")}>▦ Consultar minhas turmas</button></> : upcomingStudentTasks.length > 0 ? upcomingStudentTasks.map(t=><div className={styles.miniTask} key={t.id}><b>{t.title}</b><small>{t.subject} · {formatDue(t.due)}</small></div>) : <p className={styles.empty}>Nenhuma atividade pendente no momento.</p>}</article></div>
           </>}
 
           {tab === "turmas" && isTeacher && <article className={styles.card}><h2>Minhas turmas</h2><p className={styles.muted}>Turmas e estudantes fictícios, usados somente para demonstrar a organização da área docente.</p><div className={styles.classGrid}>{["3º ano · Turma A","4º ano · Turma A","5º ano · Turma B"].map((c,i)=><div className={styles.classCard} key={c}><span>0{i+1}</span><b>{c}</b><small>{[18,21,16][i]} estudantes demonstrativos</small><button onClick={()=>{setSelectedClass(c);setTab("atividades")}}>Ver atividades →</button><button onClick={()=>{setSelectedClass(c);setTab("acompanhamento")}}>Acompanhar estudantes →</button></div>)}</div></article>}
