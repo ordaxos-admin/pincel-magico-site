@@ -1,32 +1,30 @@
-# Centro Educacional Pincel Magico — site institucional
+# Centro Educacional Pincel Mágico — site institucional
 
-Site institucional independente do Centro Educacional Pincel Magico, Salvador/BA.
+Site institucional independente do Centro Educacional Pincel Mágico, em Salvador/BA.
 
 ## Executar localmente
-Abra `index.html` no navegador. O site e estatico e nao exige instalacao ou backend.
+Abra `index.html` no navegador. O site é estático e não exige instalação nem backend.
 
-## Direcao visual
-- Inspiracao direta na referencia visual fornecida pela escola: azul institucional, amarelo, vermelho como acento e linguagem infantil acolhedora.
-- Barra superior com localizacao e canais de contato; navegacao principal; chamada de matriculas; banner de destaque; faixa de etapas e beneficios; apresentacao, estrutura, ensino, atividades, noticias, galeria e contato.
-- Layout responsivo para desktop, tablet e celular.
-- Identidade tipografica e marca textual provisoria; logotipo oficial/mascote em arquivo vetorial ou imagem devera substituir a representacao atual.
+## Direção visual
+A composição segue a referência visual fornecida: azul institucional, amarelo, vermelho como acento, mascote, banner de matrícula, destaques de ensino e blocos de apresentação, estrutura, atividades e contato.
 
-## Estrutura canonica
-- `index.html`: site completo, responsivo e com menu mobile.
-- Repositorio exclusivo do Pincel Magico.
-- Preparado para evoluir para sites independentes por escola. Nao existe portal agregador nesta etapa.
+## Estrutura
+- `index.html`: página responsiva, estilos e comportamento do menu mobile.
+- `assets/`: imagens WebP e ícones locais usados pelo site.
+- Repositório exclusivo da escola; não depende do Achegue-se.
+- A evolução futura pode suportar sites independentes por escola. Não há portal agregador nesta etapa.
 
-## Validacao pendente com a direcao
-- Confirmar endereco, telefone/WhatsApp e e-mail transcritos da referencia visual.
-- Confirmar etapas/idades e texto institucional oficial.
-- Receber fotografias proprias com autorizacao de uso.
-- Receber logo/mascote oficiais e links reais das redes sociais.
-- Aprovar informacoes de matricula, projetos, noticias e calendario.
+## Conteúdo e validação institucional
+- A versão usa imagens conceituais/ilustrativas, não fotografias documentais da instituição.
+- Fachada, ambientes, mascote e atividade junina são materiais de demonstração; substituir por materiais oficiais autorizados.
+- O texto de apresentação e a referência ao Censo Escolar 2024 precisam de validação da direção e conferência da fonte documental antes da publicação definitiva.
+- O endereço e telefone exibidos foram transcritos de um cadastro consultado pelo trabalho anterior, mas divergem dos dados apresentados na referência visual enviada. Confirmar endereço, bairro, telefone/WhatsApp e e-mail diretamente com a escola antes de divulgar.
+- O link de telefone e o Instagram estão ativos como links; validar os destinos antes da apresentação pública.
+- Não há formulário de matrícula, envio ou armazenamento de dados.
+- Notícias e depoimentos reais não foram inventados nem publicados.
 
-Fotos externas sao ilustrativas e nao representam a escola. Noticias e depoimentos nao foram inventados. Os canais de contato permanecem como texto ate confirmacao; nenhum formulario envia ou armazena dados.
-
-## Demonstracao
-- Preview staging: https://pincel-magico-site-ordaxsystems.vercel.app
+## Demonstração
+- Preview staging anterior: https://pincel-magico-site-ordaxsystems.vercel.app
 - Projeto Vercel independente: `pincel-magico-site`.
-- Deployment enviado como arquivo estatico. Integracao automatica GitHub -> Vercel ainda nao esta vinculada.
-- Nenhum dominio proprio foi conectado. Nao promover para producao nem conectar dominio ate aprovacao da direcao.
+- O deploy anterior foi feito por envio de arquivos estáticos. A integração automática GitHub → Vercel ainda não está vinculada.
+- Nenhum domínio próprio foi conectado. Não promover para produção nem conectar domínio antes da aprovação da direção.
