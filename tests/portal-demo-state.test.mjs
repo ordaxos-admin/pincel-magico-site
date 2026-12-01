@@ -64,3 +64,32 @@ test("discards malformed entries without discarding valid materials", () => {
 test("keeps an intentionally empty material list empty", () => {
   assert.deepEqual(normalizeMaterials([]), []);
 });
+
+test("falls back to the demo class for unknown classes and unsafe identifiers", () => {
+  const result = normalizeMaterials([
+    {
+      id: Number.POSITIVE_INFINITY,
+      title: "Invalid identifier",
+      subject: "Ciências",
+      description: "This entry must be discarded.",
+      className: "3º ano · Turma A",
+    },
+    {
+      id: 5,
+      title: "Material with unknown class",
+      subject: "História",
+      description: "This entry must remain visible.",
+      className: "Turma inexistente",
+    },
+  ]);
+
+  assert.deepEqual(result, [
+    {
+      id: 5,
+      title: "Material with unknown class",
+      subject: "História",
+      description: "This entry must remain visible.",
+      className: "3º ano · Turma A",
+    },
+  ]);
+});
