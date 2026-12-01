@@ -6,3 +6,5 @@
 
 .activityFilters{display:flex;align-items:center;gap:8px;min-width:min(100%,360px)}.activityFilters input,.activityFilters select{min-width:0;max-width:190px}@media(max-width:620px){.cardHead{align-items:flex-start;flex-wrap:wrap}.activityFilters{width:100%;max-width:none}.activityFilters input,.activityFilters select{flex:1;max-width:none}.progressSummary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.welcome{flex-wrap:wrap}.dateCard{min-width:min(100%,175px)}}
+
+.calendar time{display:grid;gap:2px;font-size:10px;color:#8291a5}.calendar time b{font-size:25px;color:#0759ad}.calendar time small{font-size:10px;color:#8291a5}
