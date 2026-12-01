@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getNoticesForAudience, getUpcomingTasks, normalizeMaterials, normalizeNotices } from "../src/lib/portal-demo-state.mjs";
+import { getNoticesForAudience, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -178,4 +178,48 @@ test("limits upcoming tasks and safely handles invalid input", () => {
   assert.deepEqual(getUpcomingTasks(tasks, "3º ano · Turma A", 1).map((task) => task.id), [1]);
   assert.deepEqual(getUpcomingTasks(null, "3º ano · Turma A"), []);
   assert.deepEqual(getUpcomingTasks(tasks, "3º ano · Turma A", 0), []);
+});
+
+
+test("migrates valid legacy tasks to the default demo class", () => {
+  assert.deepEqual(normalizeTasks([
+    { id: 20, title: "Leitura", subject: "Português", due: "2026-12-10", done: false },
+  ]), [
+    { id: 20, title: "Leitura", subject: "Português", due: "2026-12-10", done: false, className: "3º ano · Turma A" },
+  ]);
+});
+
+test("preserves task classes and discards malformed task records", () => {
+  assert.deepEqual(normalizeTasks([
+    null,
+    { id: 21, title: "Sem data", subject: "História", due: "amanhã", done: false },
+    { id: 22, title: "Data impossível", subject: "Ciências", due: "2026-02-30", done: false },
+    { id: 23, title: "Matemática", subject: "Matemática", due: "2026-12-12", done: true, className: "5º ano · Turma B" },
+  ]), [
+    { id: 23, title: "Matemática", subject: "Matemática", due: "2026-12-12", done: true, className: "5º ano · Turma B" },
+  ]);
+});
+
+test("returns null for a non-array task collection and preserves an empty one", () => {
+  assert.equal(normalizeTasks({}), null);
+  assert.deepEqual(normalizeTasks([]), []);
+});
+
+test("normalizes valid events and migrates unknown audiences to all classes", () => {
+  assert.deepEqual(normalizeEvents([
+    { id: 30, title: "Reunião", date: "2026-12-12", time: "14:30", audience: "Turma antiga", description: "Encontro demonstrativo." },
+  ]), [
+    { id: 30, title: "Reunião", date: "2026-12-12", time: "14:30", audience: "Todas as turmas", description: "Encontro demonstrativo." },
+  ]);
+});
+
+test("discards malformed events, invalid dates and invalid times", () => {
+  assert.deepEqual(normalizeEvents([
+    null,
+    { id: 31, title: "Data impossível", date: "2026-02-30", time: "10:00", description: "Inválido" },
+    { id: 32, title: "Hora impossível", date: "2026-12-12", time: "25:90", description: "Inválido" },
+    { id: 33, title: "Evento válido", date: "2026-12-12", time: "09:15", description: "Válido", audience: "3º ano · Turma A" },
+  ]), [
+    { id: 33, title: "Evento válido", date: "2026-12-12", time: "09:15", audience: "3º ano · Turma A", description: "Válido" },
+  ]);
 });
