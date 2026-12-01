@@ -25,7 +25,7 @@ export default function SchoolHome() {
         <div className="wrap">
           <div className="top-left"><Icon name="pin" /><span>Chapada do Rio Vermelho · Salvador - BA</span></div>
           <div className="top-right">
-            <a href="tel:+557132406239"><Icon name="chat" /> (71) 3240-6239</a>
+            <a href="tel:+557132406239" aria-label="Ligar para a escola: (71) 3240-6239"><Icon name="chat" /> (71) 3240-6239</a>
             <a className="social" href="https://www.instagram.com/_magicopincel/" aria-label="Instagram do Centro Educacional Pincel Mágico"><Icon name="camera" /></a>
           </div>
         </div>
