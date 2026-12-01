@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./portal-demo.module.css";
-import { getNoticesForAudience, getUpcomingTasks, normalizeMaterials, normalizeNotices } from "@/lib/portal-demo-state.mjs";
+import { getNoticesForAudience, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "@/lib/portal-demo-state.mjs";
 
 type Role = "aluno" | "docente";
 type Material = { id: number; title: string; subject: string; description: string; className: string };
@@ -65,10 +65,12 @@ export default function PortalDemo({ role }: { role: Role }) {
         const data = JSON.parse(raw);
         const restoredNotices = normalizeNotices(data.notices);
         if (restoredNotices) setNotices(restoredNotices);
-        if (Array.isArray(data.tasks)) setTasks(data.tasks);
+        const restoredTasks = normalizeTasks(data.tasks);
+        if (restoredTasks) setTasks(restoredTasks);
         const restoredMaterials = normalizeMaterials(data.materials);
         if (restoredMaterials) setMaterials(restoredMaterials);
-        if (Array.isArray(data.events)) setEvents(data.events);
+        const restoredEvents = normalizeEvents(data.events);
+        if (restoredEvents) setEvents(restoredEvents);
       }
     } catch { /* A demonstração continua com dados de exemplo. */ }
     finally { setHydrated(true); }
@@ -88,10 +90,12 @@ export default function PortalDemo({ role }: { role: Role }) {
         const data = JSON.parse(event.newValue);
         const syncedNotices = normalizeNotices(data.notices);
         if (syncedNotices) setNotices(syncedNotices);
-        if (Array.isArray(data.tasks)) setTasks(data.tasks);
+        const syncedTasks = normalizeTasks(data.tasks);
+        if (syncedTasks) setTasks(syncedTasks);
         const syncedMaterials = normalizeMaterials(data.materials);
         if (syncedMaterials) setMaterials(syncedMaterials);
-        if (Array.isArray(data.events)) setEvents(data.events);
+        const syncedEvents = normalizeEvents(data.events);
+        if (syncedEvents) setEvents(syncedEvents);
       } catch { /* Mantém os dados atuais se outra aba gravar conteúdo inválido. */ }
     }
     window.addEventListener("storage", syncFromOtherTab);
