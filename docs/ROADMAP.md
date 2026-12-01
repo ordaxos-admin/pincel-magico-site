@@ -28,9 +28,11 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Avisos explícitos de que os dados são fictícios e não oficiais.
 - [x] Ações repetidas dos portais identificam o item associado para leitores de tela; o estado de salvamento é anunciado por região de status.
 - [x] Formulários de novas atividades e eventos recebem datas iniciais relativas ao dia local, sem valores fixos que envelhecem.
+- [x] Navegação institucional muda para menu compacto até 1050 px, evitando comprimir os oito links no cabeçalho em tablets e notebooks estreitos; revisão visual no navegador ainda pendente.
 - [x] Links de acesso aos portais incluídos no site institucional.
 - [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
 - [x] Vinte e dois testes unitários de normalização, migração, filtragem por turma, seleção de atividades pendentes, datas locais e validação de datas/horários de eventos.
+- [x] Workflow #62 aprovado no commit `f3fc29d`: testes, TypeScript e build de produção aprovados após ajuste do breakpoint responsivo do cabeçalho institucional.
 - [x] Workflow #60 aprovado no commit `9134ebb`: 46 testes (0 falhas), TypeScript e build de produção aprovados em Node 24.22.3; inclui datas iniciais relativas ao dia local nos formulários.
 - [x] Workflow #57 aprovado no commit `73c6e06`: testes, TypeScript e build de produção aprovados após a inclusão da remoção de comunicados.
 
