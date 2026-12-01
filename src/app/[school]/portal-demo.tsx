@@ -6,7 +6,7 @@ import styles from "./portal-demo.module.css";
 type Role = "aluno" | "docente";
 type Notice = { id: number; title: string; body: string; date: string };
 type Task = { id: number; title: string; subject: string; due: string; done: boolean; className?: string };
-type Material = { id: number; title: string; subject: string; description: string };
+type Material = { id: number; title: string; subject: string; description: string; className: string };
 type SchoolEvent = { id: number; title: string; date: string; time: string; audience: string; description: string };
 
 const initialNotices: Notice[] = [
@@ -14,9 +14,9 @@ const initialNotices: Notice[] = [
   { id: 2, title: "Projeto de leitura", body: "Exemplo de comunicado: acompanhe as atividades de leitura da turma nesta área.", date: "Ontem" },
 ];
 const initialMaterials: Material[] = [
-  { id: 1, title: "Caderno de leitura", subject: "Língua Portuguesa", description: "Leia o texto escolhido em sala e registre três ideias principais." },
-  { id: 2, title: "Desafios com números", subject: "Matemática", description: "Pratique adição e subtração usando situações do cotidiano." },
-  { id: 3, title: "Pequenos exploradores", subject: "Ciências", description: "Observe uma planta e descreva o que ela precisa para crescer." },
+  { id: 1, title: "Caderno de leitura", subject: "Língua Portuguesa", description: "Leia o texto escolhido em sala e registre três ideias principais.", className: "3º ano · Turma A" },
+  { id: 2, title: "Desafios com números", subject: "Matemática", description: "Pratique adição e subtração usando situações do cotidiano.", className: "3º ano · Turma A" },
+  { id: 3, title: "Pequenos exploradores", subject: "Ciências", description: "Observe uma planta e descreva o que ela precisa para crescer.", className: "3º ano · Turma A" },
 ];
 const initialEvents: SchoolEvent[] = [
   { id: 1, title: "Roda de leitura", date: "2026-12-08", time: "09:00", audience: "3º ano · Turma A", description: "Momento de leitura compartilhada na sala." },
@@ -122,7 +122,7 @@ export default function PortalDemo({ role }: { role: Role }) {
   function addMaterial(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!materialTitle.trim() || !materialDescription.trim()) return;
-    setMaterials([{ id: Date.now(), title: materialTitle.trim(), subject: materialSubject, description: materialDescription.trim() }, ...materials]);
+    setMaterials([{ id: Date.now(), title: materialTitle.trim(), subject: materialSubject, description: materialDescription.trim(), className: selectedClass }, ...materials]);
     setMaterialTitle(""); setMaterialDescription(""); setTab("materiais");
   }
   function addEvent(event: React.FormEvent<HTMLFormElement>) {
@@ -179,9 +179,9 @@ export default function PortalDemo({ role }: { role: Role }) {
 
           {tab === "calendario" && !isTeacher && <article className={styles.card}><h2>Calendário da turma</h2><div className={styles.calendar}>{[...tasks.filter(t=>t.className==="3º ano · Turma A" && /^\d{4}-\d{2}-\d{2}$/.test(t.due)).map(t=>({id:"t"+t.id,date:t.due,title:t.title,detail:t.subject+" · Prazo de entrega"})),...events.filter(e=>e.audience==="3º ano · Turma A"||e.audience==="Todas as turmas").map(e=>({id:"e"+e.id,date:e.date,title:e.title,detail:e.time+" · "+e.description}))].sort((a,b)=>a.date.localeCompare(b.date)).map(item=><div key={item.id}><b>{new Date(item.date+"T12:00:00").getDate().toString().padStart(2,"0")}</b><span>{item.title}<small>{item.detail}</small></span></div>)}</div>{tasks.filter(t=>t.className==="3º ano · Turma A"&&/^\d{4}-\d{2}-\d{2}$/.test(t.due)).length+events.filter(e=>e.audience==="3º ano · Turma A"||e.audience==="Todas as turmas").length===0&&<p className={styles.empty}>Ainda não há datas cadastradas para esta turma.</p>}<p className={styles.muted}>O calendário reúne prazos de atividades e eventos publicados pelo docente.</p></article>}
 
-          {tab === "materiais" && isTeacher && <div className={styles.columns}><article className={styles.card}><div className={styles.cardHead}><div><h2>Materiais publicados</h2><p className={styles.muted}>Conteúdos compartilhados com o Portal do Aluno.</p></div></div>{materials.map(m=><div className={styles.notice} key={m.id}><div><b>{m.title}</b><small>{m.subject}</small></div><p>{m.description}</p><button onClick={()=>setMaterials(materials.filter(x=>x.id!==m.id))}>Remover material</button></div>)}{materials.length===0&&<p className={styles.empty}>Nenhum material publicado.</p>}</article><form className={styles.card} onSubmit={addMaterial}><h2>Novo material de estudo</h2><label>Título<input value={materialTitle} onChange={e=>setMaterialTitle(e.target.value)} placeholder="Ex.: Atividade de leitura" required/></label><label>Componente<select value={materialSubject} onChange={e=>setMaterialSubject(e.target.value)}><option>Língua Portuguesa</option><option>Matemática</option><option>Ciências</option><option>História</option><option>Geografia</option></select></label><label>Orientação e conteúdo<textarea value={materialDescription} onChange={e=>setMaterialDescription(e.target.value)} placeholder="Descreva o material para os alunos..." required/></label><button className={styles.primary} type="submit">Publicar material</button></form></div>}
+          {tab === "materiais" && isTeacher && <div className={styles.columns}><article className={styles.card}><div className={styles.cardHead}><div><h2>Materiais publicados</h2><p className={styles.muted}>Conteúdos compartilhados com o Portal do Aluno.</p></div></div>{materials.filter(m=>m.className===selectedClass).map(m=><div className={styles.notice} key={m.id}><div><b>{m.title}</b><small>{m.subject} · {m.className}</small></div><p>{m.description}</p><button onClick={()=>setMaterials(materials.filter(x=>x.id!==m.id))}>Remover material</button></div>)}{materials.length===0&&<p className={styles.empty}>Nenhum material publicado.</p>}</article><form className={styles.card} onSubmit={addMaterial}><h2>Novo material de estudo</h2><label>Título<input value={materialTitle} onChange={e=>setMaterialTitle(e.target.value)} placeholder="Ex.: Atividade de leitura" required/></label><label>Componente<select value={materialSubject} onChange={e=>setMaterialSubject(e.target.value)}><option>Língua Portuguesa</option><option>Matemática</option><option>Ciências</option><option>História</option><option>Geografia</option></select></label><label>Orientação e conteúdo<textarea value={materialDescription} onChange={e=>setMaterialDescription(e.target.value)} placeholder="Descreva o material para os alunos..." required/></label><button className={styles.primary} type="submit">Publicar material</button></form></div>}
 
-          {tab === "materiais" && !isTeacher && <article className={styles.card}><h2>Materiais de estudo</h2>{materials.filter(m=>m).map(m=><div key={m.id}><div className={styles.material}><span>📘</span><div><b>{m.title}</b><small>{m.subject} · Publicado no portal demonstrativo</small></div><button onClick={()=>setSelectedMaterial(selectedMaterial===String(m.id)?null:String(m.id))}>{selectedMaterial===String(m.id)?"Fechar":"Abrir material"}</button></div>{selectedMaterial===String(m.id)&&<div className={styles.materialPreview}><b>{m.title}</b><p>{m.description}</p><p>Conteúdo demonstrativo publicado pela área docente.</p></div>}</div>)}{materials.length===0&&<p className={styles.empty}>Nenhum material publicado para esta demonstração.</p>}</article>}
+          {tab === "materiais" && !isTeacher && <article className={styles.card}><h2>Materiais de estudo</h2>{materials.filter(m=>m.className==="3º ano · Turma A").map(m=><div key={m.id}><div className={styles.material}><span>📘</span><div><b>{m.title}</b><small>{m.subject} · Publicado no portal demonstrativo</small></div><button onClick={()=>setSelectedMaterial(selectedMaterial===String(m.id)?null:String(m.id))}>{selectedMaterial===String(m.id)?"Fechar":"Abrir material"}</button></div>{selectedMaterial===String(m.id)&&<div className={styles.materialPreview}><b>{m.title}</b><p>{m.description}</p><p>Conteúdo demonstrativo publicado pela área docente.</p></div>}</div>)}{materials.length===0&&<p className={styles.empty}>Nenhum material publicado para esta demonstração.</p>}</article>}
 
           <footer className={styles.footer}><span>Protótipo funcional · alterações guardadas neste navegador: {saved ? "sim" : "não"}</span><button onClick={resetDemo}>Restaurar dados de exemplo</button></footer>
         </section>
