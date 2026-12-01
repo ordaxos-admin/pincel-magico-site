@@ -28,7 +28,7 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 - [x] Avisos explícitos de que os dados são fictícios e não oficiais.
 - [x] Links de acesso aos portais incluídos no site institucional.
 - [x] Workflow GitHub Actions configurado para testes, TypeScript e build em pushes na main e pull requests.
-- [x] Onze testes unitários para normalização, migração de materiais e comunicados, públicos inválidos e entradas malformadas.
+- [x] Treze testes unitários para normalização, migração e filtragem de materiais e comunicados por turma, públicos inválidos e entradas malformadas.
 - [x] Workflow #26 aprovado no commit `42be96c`: 35 testes (0 falhas), TypeScript e build de produção aprovados em Node 24.22.3, incluindo a segmentação de comunicados por turma.
 
 ### Histórico de validação
