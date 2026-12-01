@@ -69,6 +69,28 @@ export default function PortalDemo({ role }: { role: Role }) {
   }, []);
 
   useEffect(() => {
+    function syncFromOtherTab(event: StorageEvent) {
+      if (event.key !== "pincelmagico-portal-demo-v1") return;
+      if (event.newValue === null) {
+        setNotices(initialNotices);
+        setTasks(initialTasks);
+        setMaterials(initialMaterials);
+        setEvents(initialEvents);
+        return;
+      }
+      try {
+        const data = JSON.parse(event.newValue);
+        if (Array.isArray(data.notices)) setNotices(data.notices);
+        if (Array.isArray(data.tasks)) setTasks(data.tasks);
+        if (Array.isArray(data.materials)) setMaterials(data.materials);
+        if (Array.isArray(data.events)) setEvents(data.events);
+      } catch { /* Mantém os dados atuais se outra aba gravar conteúdo inválido. */ }
+    }
+    window.addEventListener("storage", syncFromOtherTab);
+    return () => window.removeEventListener("storage", syncFromOtherTab);
+  }, []);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       localStorage.setItem("pincelmagico-portal-demo-v1", JSON.stringify({ notices, tasks, materials, events }));
