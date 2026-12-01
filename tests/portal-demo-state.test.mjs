@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { normalizeMaterials } from "../src/lib/portal-demo-state.mjs";
+import { normalizeMaterials, normalizeNotices } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -91,5 +91,44 @@ test("falls back to the demo class for unknown classes and unsafe identifiers", 
       description: "This entry must remain visible.",
       className: "3º ano · Turma A",
     },
+  ]);
+});
+
+
+test("returns null when stored notices are not an array", () => {
+  assert.equal(normalizeNotices(null), null);
+  assert.equal(normalizeNotices({ notices: [] }), null);
+});
+
+test("migrates legacy notices to all classes", () => {
+  assert.deepEqual(normalizeNotices([
+    { id: 10, title: "Aviso antigo", body: "Mensagem anterior.", date: "Ontem" },
+  ]), [
+    { id: 10, title: "Aviso antigo", body: "Mensagem anterior.", date: "Ontem", audience: "Todas as turmas" },
+  ]);
+});
+
+test("preserves a notice targeted to a specific class", () => {
+  const result = normalizeNotices([
+    { id: 11, title: "Leitura", body: "Ler em casa.", date: "Hoje", audience: "3º ano · Turma A" },
+  ]);
+  assert.equal(result?.[0]?.audience, "3º ano · Turma A");
+});
+
+test("falls back to all classes for an unknown notice audience", () => {
+  const result = normalizeNotices([
+    { id: 12, title: "Aviso", body: "Mensagem.", date: "Hoje", audience: "Turma inválida" },
+  ]);
+  assert.equal(result?.[0]?.audience, "Todas as turmas");
+});
+
+test("discards malformed notices but keeps valid entries", () => {
+  const result = normalizeNotices([
+    null,
+    { id: 13, title: "Sem corpo", date: "Hoje" },
+    { id: 14, title: "Válido", body: "Mensagem.", date: "Hoje", audience: "Todas as turmas" },
+  ]);
+  assert.deepEqual(result, [
+    { id: 14, title: "Válido", body: "Mensagem.", date: "Hoje", audience: "Todas as turmas" },
   ]);
 });
