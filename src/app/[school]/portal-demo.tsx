@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./portal-demo.module.css";
-import { getNoticesForAudience, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "@/lib/portal-demo-state.mjs";
+import { getDateInputValue, getNoticesForAudience, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "@/lib/portal-demo-state.mjs";
 
 type Role = "aluno" | "docente";
 type Material = { id: number; title: string; subject: string; description: string; className: string };
@@ -45,18 +45,23 @@ export default function PortalDemo({ role }: { role: Role }) {
   const [noticeAudience, setNoticeAudience] = useState("3º ano · Turma A");
   const [taskTitle, setTaskTitle] = useState("");
   const [taskSubject, setTaskSubject] = useState("Língua Portuguesa");
-  const [taskDue, setTaskDue] = useState("2026-12-12");
+  const [taskDue, setTaskDue] = useState("");
   const [materialTitle, setMaterialTitle] = useState("");
   const [materialSubject, setMaterialSubject] = useState("Língua Portuguesa");
   const [materialDescription, setMaterialDescription] = useState("");
   const [eventTitle, setEventTitle] = useState("");
-  const [eventDate, setEventDate] = useState("2026-12-08");
+  const [eventDate, setEventDate] = useState("");
   const [eventTime, setEventTime] = useState("09:00");
   const [eventAudience, setEventAudience] = useState("3º ano · Turma A");
   const [eventDescription, setEventDescription] = useState("");
   const [saved, setSaved] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<string | null>(null);
+
+  useEffect(() => {
+    setTaskDue(getDateInputValue(7));
+    setEventDate(getDateInputValue(3));
+  }, []);
 
   useEffect(() => {
     try {
@@ -131,7 +136,7 @@ export default function PortalDemo({ role }: { role: Role }) {
     event.preventDefault();
     if (!taskTitle.trim()) return;
     setTasks([{ id: Date.now(), title: taskTitle.trim(), subject: taskSubject, due: taskDue, done: false, className: selectedClass }, ...tasks]);
-    setTaskTitle(""); setTaskDue("2026-12-12"); setTab("atividades");
+    setTaskTitle(""); setTaskDue(getDateInputValue(7)); setTab("atividades");
   }
   function addMaterial(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -143,7 +148,7 @@ export default function PortalDemo({ role }: { role: Role }) {
     event.preventDefault();
     if (!eventTitle.trim() || !eventDescription.trim()) return;
     setEvents([{ id: Date.now(), title: eventTitle.trim(), date: eventDate, time: eventTime, audience: eventAudience, description: eventDescription.trim() }, ...events]);
-    setEventTitle(""); setEventDescription(""); setTab("agenda");
+    setEventTitle(""); setEventDate(getDateInputValue(3)); setEventDescription(""); setTab("agenda");
   }
   function resetDemo() {
     setNotices(initialNotices); setTasks(initialTasks); setMaterials(initialMaterials); setEvents(initialEvents);
