@@ -1,40 +1,44 @@
-# Centro Educacional Pincel Mágico — site institucional
+# Centro Educacional Pincel Mágico
 
-Site institucional independente do Centro Educacional Pincel Mágico, em Salvador/BA.
+Projeto do site institucional e dos protótipos funcionais do Portal do Aluno e do Portal do Docente. O foco é a escola real Pincel Mágico, sem transformar o produto em plataforma genérica multi-escola.
 
-## Executar localmente
-Abra index.html no navegador. O site é estático e não exige instalação nem backend.
+## Rotas
 
-## Direção visual
-A composição segue a referência fornecida: azul institucional, amarelo e vermelho como acento, mascote, chamada de matrícula, faixa de etapas/estrutura e cartões de escola, vida escolar, informações e contato. As imagens do projeto estão em PNG; não há SVG nem imagens externas de bancos de imagem.
+- `/pincelmagico`: site institucional.
+- `/pincelmagico/portal/aluno`: protótipo navegável do Portal do Aluno.
+- `/pincelmagico/portal/docente`: protótipo navegável do Portal do Docente.
+- A raiz `/` não lista escolas.
 
-## Estrutura
-- index.html: página responsiva, estilos e comportamento do menu mobile.
-- assets/*.png: fotografias e ilustrações locais.
-- assets/icons/*.png: ícones PNG locais.
-- Repositório exclusivo da escola; não depende do Achegue-se.
+## Portais demonstrativos
 
-## Informações públicas identificadas
-- Código INEP: 29785626.
-- Escola particular com pré-escola e Ensino Fundamental (anos iniciais e finais).
-- Censo Escolar 2024: 8 salas de aula em uso, todas climatizadas; 5 computadores para alunos; sala de leitura; laboratório de informática; quadra coberta; internet; rampas e corrimãos/guarda-corpos; 3 salas acessíveis.
-- Matrículas em 2024: 137 (18 na Educação Infantil, 65 nos anos iniciais e 54 nos anos finais). Dado histórico, não usar como total atual.
-- Endereço cadastral: Rua Antonino Casaes, 270, Chapada do Rio Vermelho, Salvador/BA.
-- Telefone cadastral: (71) 3240-6239.
-- Diretórios escolares também listam piscina e pátio coberto; confirmar com a direção antes de apresentar como estrutura atual.
+Os portais abrem sem autenticação e funcionam somente no frontend. Incluem navegação por áreas, atividades, comunicados, calendário, materiais, turmas demonstrativas e formulários para criar atividades/comunicados. O estado de demonstração é compartilhado entre as duas áreas no mesmo navegador via `localStorage`.
 
-Fontes públicas consultadas: compilação dos dados do Censo Escolar/Inep em Escola em Dados (código INEP 29785626); diretórios educacionais; cadastro de localização/telefone. Os dados cadastrais podem estar desatualizados. Confirmar endereço, telefone, horário, etapas e estrutura diretamente com a direção antes da publicação definitiva.
+Todos os nomes, turmas, datas, comunicados e atividades dos portais são fictícios e identificados como demonstração. Não são registros da escola, não enviam dados para a direção e não devem receber dados pessoais reais de alunos ou docentes. Não há backend, autenticação, controle de acesso ou persistência central.
 
-## Política de imagens e conteúdo
-- assets/fachada-escola.png é a fotografia da fachada enviada/confirmada pelo usuário e mantida como imagem documental da escola.
-- Fotos de salas, quadra, laboratório e atividades são ilustrações conceituais, identificadas como tais; substituir por fotografias oficiais autorizadas quando fornecidas.
-- Mascote e elementos gráficos são materiais visuais de conceito, não confirmação de identidade visual oficial.
-- Não publicar depoimentos, notícias, calendário, proposta pedagógica, história institucional ou atividades específicas sem confirmação da escola.
-- Não há formulário que colete ou armazene dados.
-- WhatsApp, e-mail e perfis sociais precisam de confirmação direta; o telefone cadastral está apresentado como ligação telefônica.
+## Stack
 
-## Demonstração e publicação
-- Projeto Vercel independente: pincel-magico-site.
-- Preview staging anterior: https://pincel-magico-site-ordaxsystems.vercel.app
-- Deploy estático; integração automática GitHub → Vercel ainda precisa ser vinculada.
-- Nenhum domínio próprio conectado. Não promover para produção antes da aprovação da direção.
+- Next.js App Router
+- React e TypeScript
+- CSS próprio migrado do conceito visual aprovado
+- Estado local do navegador para a demonstração; sem banco remoto integrado.
+
+## Desenvolvimento e validação
+
+```bash
+npm install
+npm run dev
+npm test
+npm run typecheck
+npm run build
+```
+
+## Limites e próximos passos
+
+A demonstração serve para apresentar e validar navegação, organização e experiência visual com a direção. Uma futura operação real exigirá decisão separada sobre backend, autenticação, dados oficiais, privacidade e autorização. Não simular essas integrações.
+
+Não conectar nem migrar banco remoto, nem fazer commit, push ou deploy sem autorização explícita.
+
+## Documentação
+
+- [Arquitetura](docs/PLATFORM-ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
