@@ -47,7 +47,7 @@ export default function SchoolHome() {
           <button ref={menuButtonRef} className="menu" type="button" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-controls="navlinks" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Icon name="menu" className="btn-icon" /></button>
         </div>
       </header>
-      <main id="conteudo">
+      <main id="conteudo" tabIndex={-1}>
         <section className="hero" id="inicio">
           <div className="wrap"><div className="hero-copy">
             <h1>Educação que<br className="mobile-break" />{" "}<em>inspira, inclui<br className="mobile-break" />e transforma!</em></h1>
