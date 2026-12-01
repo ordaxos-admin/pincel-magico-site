@@ -8,3 +8,5 @@
 @media(max-width:620px){.welcome{flex-wrap:wrap}.dateCard{min-width:min(100%,175px)}}
 
 .calendar time{display:grid;gap:2px;font-size:10px;color:#8291a5}.calendar time b{font-size:25px;color:#0759ad}.calendar time small{font-size:10px;color:#8291a5}
+
+.notice>button{margin-top:10px;border:1px solid #dce8f5;background:#f7fbff;color:#0759ad;border-radius:8px;padding:8px 11px;font-size:10px;font-weight:700;cursor:pointer}.notice>button:hover{background:#eaf4ff}
