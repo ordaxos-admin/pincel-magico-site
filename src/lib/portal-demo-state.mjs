@@ -1,4 +1,29 @@
 /**
+ * Builds a local YYYY-MM-DD value for native date inputs without UTC shifts.
+ *
+ * @param {number} [offsetDays=0]
+ * @param {Date} [referenceDate=new Date()]
+ * @returns {string}
+ */
+export function getDateInputValue(offsetDays = 0, referenceDate = new Date()) {
+  if (
+    !Number.isInteger(offsetDays) ||
+    !(referenceDate instanceof Date) ||
+    !Number.isFinite(referenceDate.getTime())
+  ) return "";
+
+  const date = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate() + offsetDays,
+  );
+  const year = date.getFullYear().toString().padStart(4, "0");
+  const month = (date.getMonth() + 1).toString().padStart(2, "0");
+  const day = date.getDate().toString().padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
  * @typedef {Object} DemoMaterial
  * @property {number} id
  * @property {string} title
