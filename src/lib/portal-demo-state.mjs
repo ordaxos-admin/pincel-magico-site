@@ -15,6 +15,8 @@
  * @param {unknown} value
  * @returns {DemoMaterial[] | null}
  */
+const validClassNames = new Set(["3º ano · Turma A", "4º ano · Turma A", "5º ano · Turma B"]);
+
 export function normalizeMaterials(value) {
   if (!Array.isArray(value)) return null;
 
@@ -23,7 +25,7 @@ export function normalizeMaterials(value) {
       typeof item === "object" &&
       item !== null &&
       !Array.isArray(item) &&
-      typeof item.id === "number" &&
+      Number.isSafeInteger(item.id) &&
       typeof item.title === "string" &&
       typeof item.subject === "string" &&
       typeof item.description === "string"
@@ -33,6 +35,6 @@ export function normalizeMaterials(value) {
       title: item.title,
       subject: item.subject,
       description: item.description,
-      className: typeof item.className === "string" ? item.className : "3º ano · Turma A",
+      className: validClassNames.has(item.className) ? item.className : "3º ano · Turma A",
     }));
 }
