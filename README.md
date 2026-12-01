@@ -5,8 +5,9 @@ Site institucional independente do Centro Educacional Pincel Mágico, Salvador/B
 ## Executar localmente
 Abra `index.html` no navegador. O site é estático e não exige instalação ou backend.
 
-## Estrutura
+## Estrutura canônica
 - `index.html`: site completo, responsivo e com interações demonstrativas.
+- Este repositório é exclusivo do Pincel Mágico.
 - Preparado para evoluir para uma plataforma multi-escolas: cada instituição terá seu próprio site e configuração isolada. Não há portal agregador nesta etapa.
 
 ## Conteúdo pendente de validação
@@ -18,5 +19,9 @@ Abra `index.html` no navegador. O site é estático e não exige instalação ou
 
 O formulário atual é demonstrativo: não envia nem armazena dados. As fotografias são imagens ilustrativas externas e estão identificadas como tais.
 
-## Publicação
-A primeira publicação deve ser feita como preview, sem promover para produção até aprovação da direção.
+## Demonstração
+- Preview de apresentação (staging): https://pincel-magico-site-7fnxeqwuv-ordaxsystems.vercel.app
+- Projeto Vercel independente: `pincel-magico-site`.
+- O preview foi enviado diretamente como artefato estático; a integração automática GitHub → Vercel ainda não está vinculada.
+- Nenhum domínio próprio foi conectado. Não promover para produção nem conectar domínio até aprovação da direção.
+
