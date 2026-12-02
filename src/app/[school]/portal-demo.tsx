@@ -245,11 +245,11 @@ export default function PortalDemo({ role }: { role: Role }) {
 
     const classSlug = selectedClass
       .normalize("NFD")
-      .replace(/\\p{Diacritic}/gu, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLocaleLowerCase("pt-BR")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-    const file = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const file = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const downloadUrl = URL.createObjectURL(file);
     const link = document.createElement("a");
     link.href = downloadUrl;
