@@ -268,6 +268,7 @@ export default function PortalDemo({ role }: { role: Role }) {
     setEventAudience("3º ano · Turma A");
     setEventDescription("");
     setQuery("");
+    setTaskStatusFilter("todos");
     setSelectedMaterial(null);
     try {
       localStorage.removeItem("pincelmagico-portal-demo-v1");
