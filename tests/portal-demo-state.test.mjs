@@ -256,19 +256,42 @@ test("summarizes task completion from one class without counting other classes",
     { id: 3, title: "Ciências", subject: "Ciências", due: "2026-12-07", done: false, className: "4º ano · Turma A" },
     { id: 4, title: "Registro inválido", subject: "História", due: "2026-02-30", done: true, className: "3º ano · Turma A" },
   ];
-  assert.deepEqual(getClassTaskSummary(tasks, "3º ano · Turma A"), {
+  assert.deepEqual(getClassTaskSummary(tasks, "3º ano · Turma A", new Date(2026, 11, 7, 12)), {
     total: 2,
     completed: 1,
     pending: 1,
+    overdue: 1,
     completionRate: 50,
   });
 });
 
 test("returns a zeroed task summary for empty or invalid class data", () => {
   assert.deepEqual(getClassTaskSummary([], "3º ano · Turma A"), {
-    total: 0, completed: 0, pending: 0, completionRate: 0,
+    total: 0, completed: 0, pending: 0, overdue: 0, completionRate: 0,
   });
   assert.deepEqual(getClassTaskSummary(null, "3º ano · Turma A"), {
-    total: 0, completed: 0, pending: 0, completionRate: 0,
+    total: 0, completed: 0, pending: 0, overdue: 0, completionRate: 0,
   });
+});
+
+
+test("counts overdue class tasks but excludes completed and other-class tasks", () => {
+  const tasks = [
+    { id: 10, title: "Atrasada", subject: "Português", due: "2026-12-01", done: false, className: "3º ano · Turma A" },
+    { id: 11, title: "Concluída", subject: "Matemática", due: "2026-12-01", done: true, className: "3º ano · Turma A" },
+    { id: 12, title: "No prazo", subject: "Ciências", due: "2026-12-08", done: false, className: "3º ano · Turma A" },
+    { id: 13, title: "Outra turma", subject: "História", due: "2026-12-01", done: false, className: "4º ano · Turma A" },
+  ];
+  const result = getClassTaskSummary(tasks, "3º ano · Turma A", new Date(2026, 11, 2, 12));
+  assert.equal(result.total, 3);
+  assert.equal(result.overdue, 1);
+  assert.equal(result.pending, 2);
+  assert.equal(result.completionRate, 33);
+});
+
+test("does not mark tasks overdue when the reference date is invalid", () => {
+  const tasks = [
+    { id: 14, title: "Atividade", subject: "Português", due: "2026-12-01", done: false, className: "3º ano · Turma A" },
+  ];
+  assert.equal(getClassTaskSummary(tasks, "3º ano · Turma A", new Date(Number.NaN)).overdue, 0);
 });
