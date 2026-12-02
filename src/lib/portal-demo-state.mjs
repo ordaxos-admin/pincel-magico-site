@@ -218,6 +218,34 @@ export function filterTasks(value, className, query = "", status = "todos", refe
 
 
 /**
+ * Toggles one task using the latest array snapshot.
+ * Returns a new array and leaves unrelated tasks unchanged.
+ *
+ * @param {unknown} value
+ * @param {number} taskId
+ * @returns {Array<Object>}
+ */
+export function toggleTaskCompletion(value, taskId) {
+  if (!Array.isArray(value) || !Number.isSafeInteger(taskId)) return Array.isArray(value) ? value : [];
+
+  let matched = false;
+  return value.map((task) => {
+    if (
+      matched ||
+      typeof task !== "object" ||
+      task === null ||
+      Array.isArray(task) ||
+      task.id !== taskId ||
+      typeof task.done !== "boolean"
+    ) return task;
+
+    matched = true;
+    return { ...task, done: !task.done };
+  });
+}
+
+
+/**
  * @typedef {Object} DemoTask
  * @property {number} id
  * @property {string} title
