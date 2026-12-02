@@ -40,7 +40,7 @@ export default function PortalDemo({ role }: { role: Role }) {
   const [materials, setMaterials] = useState(initialMaterials);
   const [events, setEvents] = useState(initialEvents);
   const [query, setQuery] = useState("");
-  const [taskStatusFilter, setTaskStatusFilter] = useState("todos");
+  const [taskStatusFilter, setTaskStatusFilter] = useState<"todos" | "pendentes" | "atrasadas" | "concluidas">("todos");
   const [noticeTitle, setNoticeTitle] = useState("");
   const [noticeBody, setNoticeBody] = useState("");
   const [noticeAudience, setNoticeAudience] = useState("3º ano · Turma A");
