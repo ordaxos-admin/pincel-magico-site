@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./portal-demo.module.css";
-import { filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks, toggleTaskCompletion } from "@/lib/portal-demo-state.mjs";
+import { filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, restorePortalDemoState, serializePortalDemoState, toggleTaskCompletion } from "@/lib/portal-demo-state.mjs";
 
 type Role = "aluno" | "docente";
 type Material = { id: number; title: string; subject: string; description: string; className: string };
@@ -68,45 +68,36 @@ export default function PortalDemo({ role }: { role: Role }) {
     setEventDate(getDateInputValue(3));
   }, []);
 
+  const storageKey = "pincelmagico-portal-demo-v1";
+  const demoDefaults = {
+    notices: initialNotices,
+    tasks: initialTasks,
+    materials: initialMaterials,
+    events: initialEvents,
+  };
+
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("pincelmagico-portal-demo-v1");
-      if (raw) {
-        const data = JSON.parse(raw);
-        const restoredNotices = normalizeNotices(data.notices);
-        if (restoredNotices) setNotices(restoredNotices);
-        const restoredTasks = normalizeTasks(data.tasks);
-        if (restoredTasks) setTasks(restoredTasks);
-        const restoredMaterials = normalizeMaterials(data.materials);
-        if (restoredMaterials) setMaterials(restoredMaterials);
-        const restoredEvents = normalizeEvents(data.events);
-        if (restoredEvents) setEvents(restoredEvents);
-      }
-    } catch { /* A demonstração continua com dados de exemplo. */ }
-    finally { setHydrated(true); }
+    setTaskDue(getDateInputValue(7));
+    setEventDate(getDateInputValue(3));
+  }, []);
+
+  useEffect(() => {
+    const restored = restorePortalDemoState(localStorage.getItem(storageKey), demoDefaults);
+    setNotices(restored.notices as Notice[]);
+    setTasks(restored.tasks as Task[]);
+    setMaterials(restored.materials as Material[]);
+    setEvents(restored.events as SchoolEvent[]);
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
     function syncFromOtherTab(event: StorageEvent) {
-      if (event.key !== "pincelmagico-portal-demo-v1") return;
-      if (event.newValue === null) {
-        setNotices(initialNotices);
-        setTasks(initialTasks);
-        setMaterials(initialMaterials);
-        setEvents(initialEvents);
-        return;
-      }
-      try {
-        const data = JSON.parse(event.newValue);
-        const syncedNotices = normalizeNotices(data.notices);
-        if (syncedNotices) setNotices(syncedNotices);
-        const syncedTasks = normalizeTasks(data.tasks);
-        if (syncedTasks) setTasks(syncedTasks);
-        const syncedMaterials = normalizeMaterials(data.materials);
-        if (syncedMaterials) setMaterials(syncedMaterials);
-        const syncedEvents = normalizeEvents(data.events);
-        if (syncedEvents) setEvents(syncedEvents);
-      } catch { /* Mantém os dados atuais se outra aba gravar conteúdo inválido. */ }
+      if (event.key !== storageKey) return;
+      const restored = restorePortalDemoState(event.newValue, demoDefaults);
+      setNotices(restored.notices as Notice[]);
+      setTasks(restored.tasks as Task[]);
+      setMaterials(restored.materials as Material[]);
+      setEvents(restored.events as SchoolEvent[]);
     }
     window.addEventListener("storage", syncFromOtherTab);
     return () => window.removeEventListener("storage", syncFromOtherTab);
@@ -115,7 +106,7 @@ export default function PortalDemo({ role }: { role: Role }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem("pincelmagico-portal-demo-v1", JSON.stringify({ notices, tasks, materials, events }));
+      localStorage.setItem(storageKey, serializePortalDemoState({ notices, tasks, materials, events }));
       setSaved(true);
     } catch { setSaved(false); }
   }, [notices, tasks, materials, events, hydrated]);
