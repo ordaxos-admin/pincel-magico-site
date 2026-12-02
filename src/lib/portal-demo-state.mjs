@@ -172,6 +172,52 @@ export function getUpcomingTasks(value, className, limit = 3) {
 
 
 /**
+ * Filters valid task records by class, free-text query and calculated status.
+ *
+ * @param {unknown} value
+ * @param {string} className
+ * @param {string} [query]
+ * @param {"todos"|"pendentes"|"atrasadas"|"concluidas"} [status]
+ * @param {Date} [referenceDate]
+ * @returns {Array<{id:number,title:string,subject:string,due:string,done:boolean,className:string}>}
+ */
+export function filterTasks(value, className, query = "", status = "todos", referenceDate = new Date()) {
+  if (!Array.isArray(value) || typeof className !== "string") return [];
+
+  const normalizedQuery = typeof query === "string"
+    ? query.trim().toLocaleLowerCase("pt-BR")
+    : "";
+  const validStatuses = new Set(["todos", "pendentes", "atrasadas", "concluidas"]);
+  const selectedStatus = validStatuses.has(status) ? status : "todos";
+
+  return value.filter((task) => {
+    if (
+      typeof task !== "object" ||
+      task === null ||
+      Array.isArray(task) ||
+      !Number.isSafeInteger(task.id) ||
+      typeof task.title !== "string" ||
+      task.title.trim().length === 0 ||
+      typeof task.subject !== "string" ||
+      !isValidDemoDate(task.due) ||
+      typeof task.done !== "boolean" ||
+      task.className !== className
+    ) return false;
+
+    const matchesQuery = !normalizedQuery ||
+      (task.title + " " + task.subject).toLocaleLowerCase("pt-BR").includes(normalizedQuery);
+    if (!matchesQuery) return false;
+
+    const taskStatus = getTaskDueStatus(task, referenceDate);
+    if (selectedStatus === "pendentes") return taskStatus === "Pendente";
+    if (selectedStatus === "atrasadas") return taskStatus === "Atrasada";
+    if (selectedStatus === "concluidas") return taskStatus === "Concluída";
+    return true;
+  }).sort((a, b) => a.due.localeCompare(b.due) || a.id - b.id);
+}
+
+
+/**
  * @typedef {Object} DemoTask
  * @property {number} id
  * @property {string} title
