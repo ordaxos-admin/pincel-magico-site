@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "../src/lib/portal-demo-state.mjs";
+import { filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks, toggleTaskCompletion } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -323,4 +323,36 @@ test("combines case-insensitive search with status and safely handles invalid fi
   assert.deepEqual(filterTasks(tasks, "3º ano · Turma A", " MATEMÁTICA ", "pendentes", today).map(task => task.id), [2]);
   assert.deepEqual(filterTasks(tasks, "3º ano · Turma A", "", "status inválido", today).map(task => task.id), [1, 2]);
   assert.deepEqual(filterTasks(null, "3º ano · Turma A"), []);
+});
+
+
+test("student completion and reopening update the student filter and teacher summary consistently", () => {
+  const original = [
+    { id: 90, title: "Leitura compartilhada", subject: "Língua Portuguesa", due: "2026-12-05", done: false, className: "3º ano · Turma A" },
+    { id: 91, title: "Outra turma", subject: "Matemática", due: "2026-12-06", done: false, className: "4º ano · Turma A" },
+  ];
+  const today = new Date(2026, 11, 2, 12);
+
+  const completed = toggleTaskCompletion(original, 90);
+  assert.equal(original[0].done, false, "the original snapshot must remain unchanged");
+  assert.deepEqual(filterTasks(completed, "3º ano · Turma A", "", "concluidas", today).map(task => task.id), [90]);
+  assert.deepEqual(filterTasks(completed, "3º ano · Turma A", "", "pendentes", today), []);
+  assert.deepEqual(getClassTaskSummary(completed, "3º ano · Turma A", today), {
+    total: 1, completed: 1, pending: 0, overdue: 0, completionRate: 100,
+  });
+
+  const reopened = toggleTaskCompletion(completed, 90);
+  assert.deepEqual(filterTasks(reopened, "3º ano · Turma A", "", "pendentes", today).map(task => task.id), [90]);
+  assert.deepEqual(filterTasks(reopened, "3º ano · Turma A", "", "concluidas", today), []);
+  assert.deepEqual(getClassTaskSummary(reopened, "3º ano · Turma A", today), {
+    total: 1, completed: 0, pending: 1, overdue: 0, completionRate: 0,
+  });
+  assert.deepEqual(original[1], reopened[1], "unrelated classes must remain unchanged");
+});
+
+test("task completion toggle safely handles unknown identifiers and invalid data", () => {
+  const tasks = [{ id: 1, title: "Leitura", done: false }];
+  assert.deepEqual(toggleTaskCompletion(tasks, 999), tasks);
+  assert.deepEqual(toggleTaskCompletion(null, 1), []);
+  assert.deepEqual(toggleTaskCompletion(tasks, Number.NaN), tasks);
 });
