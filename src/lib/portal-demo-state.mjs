@@ -393,3 +393,53 @@ export function normalizeEvents(value) {
       description: event.description,
     }));
 }
+
+/**
+ * Restores a complete portal snapshot from local storage or another tab.
+ * Every collection is normalized independently; a missing/invalid collection
+ * falls back to its supplied demo defaults.
+ *
+ * @param {unknown} raw
+ * @param {{notices:unknown[],tasks:unknown[],materials:unknown[],events:unknown[]}} defaults
+ * @returns {{notices:Array<Object>,tasks:DemoTask[],materials:Array<Object>,events:SchoolEvent[]}}
+ */
+export function restorePortalDemoState(raw, defaults) {
+  const fallback = {
+    notices: normalizeNotices(defaults?.notices) ?? [],
+    tasks: normalizeTasks(defaults?.tasks) ?? [],
+    materials: normalizeMaterials(defaults?.materials) ?? [],
+    events: normalizeEvents(defaults?.events) ?? [],
+  };
+
+  if (typeof raw !== "string" || raw.length === 0) return fallback;
+
+  try {
+    const data = JSON.parse(raw);
+    if (typeof data !== "object" || data === null || Array.isArray(data)) return fallback;
+    return {
+      notices: normalizeNotices(data.notices) ?? fallback.notices,
+      tasks: normalizeTasks(data.tasks) ?? fallback.tasks,
+      materials: normalizeMaterials(data.materials) ?? fallback.materials,
+      events: normalizeEvents(data.events) ?? fallback.events,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Serializes only the four canonical portal collections.
+ * Invalid records are removed before data is written or broadcast.
+ *
+ * @param {{notices:unknown[],tasks:unknown[],materials:unknown[],events:unknown[]}} snapshot
+ * @returns {string}
+ */
+export function serializePortalDemoState(snapshot) {
+  const data = snapshot && typeof snapshot === "object" ? snapshot : {};
+  return JSON.stringify({
+    notices: normalizeNotices(data.notices) ?? [],
+    tasks: normalizeTasks(data.tasks) ?? [],
+    materials: normalizeMaterials(data.materials) ?? [],
+    events: normalizeEvents(data.events) ?? [],
+  });
+}
