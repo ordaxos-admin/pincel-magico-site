@@ -82,12 +82,17 @@ export default function PortalDemo({ role }: { role: Role }) {
   }, []);
 
   useEffect(() => {
-    const restored = restorePortalDemoState(localStorage.getItem(storageKey), demoDefaults);
-    setNotices(restored.notices as Notice[]);
-    setTasks(restored.tasks as Task[]);
-    setMaterials(restored.materials as Material[]);
-    setEvents(restored.events as SchoolEvent[]);
-    setHydrated(true);
+    try {
+      const restored = restorePortalDemoState(localStorage.getItem(storageKey), demoDefaults);
+      setNotices(restored.notices as Notice[]);
+      setTasks(restored.tasks as Task[]);
+      setMaterials(restored.materials as Material[]);
+      setEvents(restored.events as SchoolEvent[]);
+    } catch {
+      setSaved(false);
+    } finally {
+      setHydrated(true);
+    }
   }, []);
 
   useEffect(() => {
