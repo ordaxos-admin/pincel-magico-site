@@ -51,3 +51,5 @@
     overflow-wrap: anywhere;
   }
 }
+
+.overdue{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#fde8e8;color:#a52a2a}
