@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "../src/lib/portal-demo-state.mjs";
+import { filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -294,4 +294,33 @@ test("does not mark tasks overdue when the reference date is invalid", () => {
     { id: 14, title: "Atividade", subject: "Português", due: "2026-12-01", done: false, className: "3º ano · Turma A" },
   ];
   assert.equal(getClassTaskSummary(tasks, "3º ano · Turma A", new Date(Number.NaN)).overdue, 0);
+});
+
+
+test("filters tasks by class and calculated pending, overdue and completed status", () => {
+  const tasks = [
+    { id: 1, title: "Leitura da semana", subject: "Português", due: "2026-12-01", done: false, className: "3º ano · Turma A" },
+    { id: 2, title: "Contas", subject: "Matemática", due: "2026-12-08", done: false, className: "3º ano · Turma A" },
+    { id: 3, title: "Texto", subject: "Português", due: "2026-12-02", done: true, className: "3º ano · Turma A" },
+    { id: 4, title: "Outra turma", subject: "Português", due: "2026-12-01", done: false, className: "4º ano · Turma A" },
+  ];
+  const today = new Date(2026, 11, 2, 12);
+
+  assert.deepEqual(filterTasks(tasks, "3º ano · Turma A", "", "atrasadas", today).map(task => task.id), [1]);
+  assert.deepEqual(filterTasks(tasks, "3º ano · Turma A", "", "pendentes", today).map(task => task.id), [2]);
+  assert.deepEqual(filterTasks(tasks, "3º ano · Turma A", "", "concluidas", today).map(task => task.id), [3]);
+  assert.deepEqual(filterTasks(tasks, "3º ano · Turma A", "", "todos", today).map(task => task.id), [1, 3, 2]);
+});
+
+test("combines case-insensitive search with status and safely handles invalid filters", () => {
+  const tasks = [
+    { id: 1, title: "Leitura da semana", subject: "Língua Portuguesa", due: "2026-12-08", done: false, className: "3º ano · Turma A" },
+    { id: 2, title: "Desafios de matemática", subject: "Matemática", due: "2026-12-09", done: false, className: "3º ano · Turma A" },
+    { id: 3, title: "Registro inválido", subject: "Português", due: "2026-02-30", done: false, className: "3º ano · Turma A" },
+  ];
+  const today = new Date(2026, 11, 2, 12);
+
+  assert.deepEqual(filterTasks(tasks, "3º ano · Turma A", " MATEMÁTICA ", "pendentes", today).map(task => task.id), [2]);
+  assert.deepEqual(filterTasks(tasks, "3º ano · Turma A", "", "status inválido", today).map(task => task.id), [1, 2]);
+  assert.deepEqual(filterTasks(null, "3º ano · Turma A"), []);
 });
