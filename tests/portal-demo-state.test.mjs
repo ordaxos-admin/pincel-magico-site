@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks, toggleTaskCompletion } from "../src/lib/portal-demo-state.mjs";
+import { filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks, restorePortalDemoState, serializePortalDemoState, toggleTaskCompletion } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -355,4 +355,83 @@ test("task completion toggle safely handles unknown identifiers and invalid data
   assert.deepEqual(toggleTaskCompletion(tasks, 999), tasks);
   assert.deepEqual(toggleTaskCompletion(null, 1), []);
   assert.deepEqual(toggleTaskCompletion(tasks, Number.NaN), tasks);
+});
+
+
+test("serializes and restores all four portal collections as one canonical snapshot", () => {
+  const defaults = { notices: [], tasks: [], materials: [], events: [] };
+  const snapshot = {
+    notices: [{ id: 1, title: "Reunião", body: "Quinta-feira", date: "Agora", audience: "3º ano · Turma A" }],
+    tasks: [{ id: 2, title: "Leitura", subject: "Português", due: "2026-12-08", done: true, className: "3º ano · Turma A" }],
+    materials: [{ id: 3, title: "Apostila", subject: "Matemática", description: "Capítulo 2", className: "4º ano · Turma A" }],
+    events: [{ id: 4, title: "Feira", date: "2026-12-10", time: "09:30", audience: "Todas as turmas", description: "Evento demonstrativo" }],
+    ignored: "field outside the canonical schema",
+  };
+
+  const serialized = serializePortalDemoState(snapshot);
+  assert.equal(typeof serialized, "string");
+  assert.deepEqual(restorePortalDemoState(serialized, defaults), {
+    notices: snapshot.notices,
+    tasks: snapshot.tasks,
+    materials: snapshot.materials,
+    events: snapshot.events,
+  });
+  assert.equal(serialized.includes("ignored"), false);
+});
+
+test("restores valid collections and falls back independently for missing or invalid collections", () => {
+  const defaults = {
+    notices: [{ id: 90, title: "Padrão", body: "Aviso", date: "Hoje", audience: "Todas as turmas" }],
+    tasks: [{ id: 91, title: "Padrão", subject: "Português", due: "2026-12-09", done: false, className: "3º ano · Turma A" }],
+    materials: [],
+    events: [],
+  };
+  const restored = restorePortalDemoState(JSON.stringify({
+    notices: [{ id: 1, title: "Novo aviso", body: "Texto", date: "Agora", audience: "3º ano · Turma A" }],
+    tasks: "not-an-array",
+    materials: [{ id: 2, title: "Material", subject: "Ciências", description: "Resumo", className: "4º ano · Turma A" }],
+  }), defaults);
+
+  assert.equal(restored.notices[0].id, 1);
+  assert.equal(restored.tasks[0].id, 91);
+  assert.equal(restored.materials[0].id, 2);
+  assert.deepEqual(restored.events, []);
+});
+
+test("malformed storage payloads restore safe demo defaults", () => {
+  const defaults = {
+    notices: [{ id: 1, title: "Aviso", body: "Texto", date: "Hoje", audience: "Todas as turmas" }],
+    tasks: [{ id: 2, title: "Atividade", subject: "Português", due: "2026-12-09", done: false, className: "3º ano · Turma A" }],
+    materials: [],
+    events: [],
+  };
+
+  assert.deepEqual(restorePortalDemoState("{invalid", defaults), defaults);
+  assert.deepEqual(restorePortalDemoState(null, defaults), defaults);
+  assert.deepEqual(restorePortalDemoState(JSON.stringify(["invalid root"]), defaults), defaults);
+});
+
+test("simulates saving in one tab, restoring after reload, and syncing a student update to another tab", () => {
+  const defaults = { notices: [], tasks: [], materials: [], events: [] };
+  const teacherTab = {
+    notices: [{ id: 1, title: "Lembrete", body: "Ler em casa", date: "Agora", audience: "3º ano · Turma A" }],
+    tasks: [{ id: 2, title: "Leitura", subject: "Português", due: "2026-12-08", done: false, className: "3º ano · Turma A" }],
+    materials: [],
+    events: [],
+  };
+
+  const persisted = serializePortalDemoState(teacherTab);
+  const reloadedTeacherTab = restorePortalDemoState(persisted, defaults);
+  const studentTab = restorePortalDemoState(persisted, defaults);
+  const studentUpdate = {
+    ...studentTab,
+    tasks: toggleTaskCompletion(studentTab.tasks, 2),
+  };
+  const storageEventPayload = serializePortalDemoState(studentUpdate);
+  const syncedTeacherTab = restorePortalDemoState(storageEventPayload, defaults);
+
+  assert.equal(reloadedTeacherTab.tasks[0].done, false);
+  assert.equal(studentUpdate.tasks[0].done, true);
+  assert.equal(syncedTeacherTab.tasks[0].done, true);
+  assert.equal(getClassTaskSummary(syncedTeacherTab.tasks, "3º ano · Turma A", new Date(2026, 11, 2, 12)).completionRate, 100);
 });
