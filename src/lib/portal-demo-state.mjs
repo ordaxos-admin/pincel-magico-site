@@ -213,15 +213,16 @@ export function getTaskDueStatus(task, referenceDate = new Date()) {
 }
 
 /**
- * Summarizes real task completion for one demo class.
+ * Summarizes completion and overdue work for one demo class.
  * Invalid rows are ignored so dashboard metrics cannot count malformed data.
  * @param {unknown} value
  * @param {string} className
- * @returns {{total:number, completed:number, pending:number, completionRate:number}}
+ * @param {Date} [referenceDate]
+ * @returns {{total:number, completed:number, pending:number, overdue:number, completionRate:number}}
  */
-export function getClassTaskSummary(value, className) {
+export function getClassTaskSummary(value, className, referenceDate = new Date()) {
   if (!Array.isArray(value) || typeof className !== "string") {
-    return { total: 0, completed: 0, pending: 0, completionRate: 0 };
+    return { total: 0, completed: 0, pending: 0, overdue: 0, completionRate: 0 };
   }
 
   const validTasks = value.filter((task) =>
@@ -236,11 +237,19 @@ export function getClassTaskSummary(value, className) {
     typeof task.done === "boolean"
   );
   const completed = validTasks.filter((task) => task.done).length;
+  const pending = validTasks.filter((task) => !task.done).length;
+  const today = referenceDate instanceof Date && Number.isFinite(referenceDate.getTime())
+    ? getDateInputValue(0, referenceDate)
+    : "";
+  const overdue = today
+    ? validTasks.filter((task) => !task.done && task.due < today).length
+    : 0;
   const total = validTasks.length;
   return {
     total,
     completed,
-    pending: total - completed,
+    pending,
+    overdue,
     completionRate: total === 0 ? 0 : Math.round((completed / total) * 100),
   };
 }
