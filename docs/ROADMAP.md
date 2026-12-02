@@ -43,19 +43,33 @@ Entregar o site institucional e protótipos funcionais do Portal do Aluno e do P
 
 O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e build aprovados. Após atualizar as actions para v7 e Node 24, o commit `6b0ee3d` foi validado pelo workflow #19. O commit `42be96c` foi validado pelo workflow #26 com 35 testes. A versão anterior, no commit `fcdd1dd`, foi validada pelo workflow #31 com 37 testes. A versão anterior, no commit `3268758`, foi validada pelo workflow #38 com 39 testes. A versão anterior, no commit `067c71d`, foi validada pelo workflow #46 com 44 testes. A versão atual, no commit `8e8aa25`, foi validada pelo workflow #54: `npm ci`, 44 testes (0 falhas), TypeScript e build de produção concluíram com sucesso em Node 24.22.3. O build gerou as rotas institucional, aluno e docente; não houve aviso de runtime Node 20.
 
-## Pendências operacionais da demonstração (01/12/2026)
+## Estado operacional da demonstração (02/12/2026)
 
-- [ ] Inspeção visual real em navegador nos três caminhos: site institucional, Portal do Aluno e Portal do Docente; validar desktop, tablet e celular, navegação por teclado, foco visível, menu e salto para o conteúdo.
-- [ ] Vercel: o projeto `pincel-magico-site` existe na equipe OrdaX Systems e há um deployment `READY` em staging (`dpl_A5xvdei2ZYmZMsPXXsqELmJYua37`). Porém, o deployment não informa repositório, branch ou SHA de commit, e o projeto não aparece vinculado ao repositório `ordaxos-admin/pincel-magico-site`. Portanto, ainda não é possível provar que esse preview representa a `main` atual.
-- [ ] Configurar/autorizar a integração GitHub–Vercel do projeto existente, sem criar projeto duplicado. Depois, gerar um preview associado ao commit atual e registrar URL, SHA e resultado da inspeção visual.
+- [x] Projeto Vercel existente conectado ao repositório `ordaxos-admin/pincel-magico-site`; previews de staging são gerados com branch e SHA explícitos.
+- [x] Site institucional, Portal do Aluno e Portal do Docente conferidos visualmente em desktop; correção de imagens e ícones validada nas capturas.
+- [ ] Revisão visual responsiva em celular/tablet adiada por prioridade do usuário; retomar depois da conclusão dos fluxos funcionais.
+- [x] Último staging READY: `dpl_FowEyUL3xEQDF3dMeTKkGEzTrEhc`, commit `5deee2c9a897c419e4f70917d498d2ccd3c74177`.
+- [x] GitHub Actions #81: testes, TypeScript e build de produção aprovados.
 - [ ] Não promover o staging para produção nem alterar domínios sem autorização explícita.
+
+## Evolução funcional concluída nesta rodada (02/12/2026)
+
+- [x] Portal do Docente: editar atividades, comunicados, materiais e eventos existentes, preservando os identificadores.
+- [x] Portal do Docente: confirmar exclusão de atividades, comunicados, materiais e eventos para evitar remoção acidental.
+- [x] Portal do Docente: confirmar a restauração dos dados de exemplo; limpar formulários, filtros e estados de edição ao restaurar.
+- [x] Acompanhamento docente: taxa de conclusão calculada com base nas atividades reais da turma selecionada, sem percentuais fixos.
+- [x] Acompanhamento docente: contabilizar atividades atrasadas por data local, excluindo tarefas concluídas e registros inválidos.
+- [x] Portal do Aluno: mostrar o status de prazo de cada atividade (pendente, atrasada ou concluída).
+- [x] Atualizações de registros usam atualizadores funcionais do estado React para preservar alterações rápidas e concorrentes.
+- [x] Dados fictícios permanecem no armazenamento local do navegador e são sincronizados entre abas; nenhuma autenticação/backend foi introduzida.
+- [x] 27 testes unitários aprovados; TypeScript e build de produção aprovados no workflow #81.
 
 ## Próxima evolução do frontend
 
-1. [x] Confirmar a execução do workflow na versão atual e corrigir qualquer falha de teste, TypeScript ou build.
-2. Fazer uma passada visual responsiva nos portais e no site institucional, priorizando navegação em celular.
-3. Ajustar conteúdo, nomenclaturas e fluxos com base no feedback da direção, sem exigir dados pessoais para a demonstração.
-4. Manter o escopo enxuto e não criar módulos que não serão apresentados ou utilizados.
+1. [x] Corrigir os fluxos de publicação, edição, exclusão e acompanhamento dos portais demonstrativos.
+2. [ ] Continuar a validação funcional com a direção, usando exclusivamente dados fictícios.
+3. [ ] Fazer a revisão visual responsiva de celular/tablet após fechar os fluxos funcionais.
+4. Manter o escopo enxuto; autenticação e backend continuam fora desta etapa.
 
 ## Fora do escopo desta etapa
 
