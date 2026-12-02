@@ -197,6 +197,55 @@ const isValidDemoDate = (value) => {
 };
 
 /**
+ * Resolves a task's current status from completion and its local due date.
+ * @param {unknown} task
+ * @param {Date} [referenceDate]
+ * @returns {"Concluída" | "Atrasada" | "Pendente"}
+ */
+export function getTaskDueStatus(task, referenceDate = new Date()) {
+  if (typeof task !== "object" || task === null || Array.isArray(task)) return "Pendente";
+  if (task.done === true) return "Concluída";
+  if (task.done !== false || !isValidDemoDate(task.due)) return "Pendente";
+
+  const today = getDateInputValue(0, referenceDate);
+  if (!today) return "Pendente";
+  return task.due < today ? "Atrasada" : "Pendente";
+}
+
+/**
+ * Summarizes real task completion for one demo class.
+ * Invalid rows are ignored so dashboard metrics cannot count malformed data.
+ * @param {unknown} value
+ * @param {string} className
+ * @returns {{total:number, completed:number, pending:number, completionRate:number}}
+ */
+export function getClassTaskSummary(value, className) {
+  if (!Array.isArray(value) || typeof className !== "string") {
+    return { total: 0, completed: 0, pending: 0, completionRate: 0 };
+  }
+
+  const validTasks = value.filter((task) =>
+    typeof task === "object" &&
+    task !== null &&
+    !Array.isArray(task) &&
+    task.className === className &&
+    Number.isSafeInteger(task.id) &&
+    typeof task.title === "string" &&
+    typeof task.subject === "string" &&
+    isValidDemoDate(task.due) &&
+    typeof task.done === "boolean"
+  );
+  const completed = validTasks.filter((task) => task.done).length;
+  const total = validTasks.length;
+  return {
+    total,
+    completed,
+    pending: total - completed,
+    completionRate: total === 0 ? 0 : Math.round((completed / total) * 100),
+  };
+}
+
+/**
  * Migrates legacy tasks to the default demo class and discards malformed rows.
  *
  * @param {unknown} value
