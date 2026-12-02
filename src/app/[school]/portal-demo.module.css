@@ -10,3 +10,46 @@
 .calendar time{display:grid;gap:2px;font-size:10px;color:#8291a5}.calendar time b{font-size:25px;color:#0759ad}.calendar time small{font-size:10px;color:#8291a5}
 
 .notice>button{margin-top:10px;border:1px solid #dce8f5;background:#f7fbff;color:#0759ad;border-radius:8px;padding:8px 11px;font-size:10px;font-weight:700;cursor:pointer}.notice>button:hover{background:#eaf4ff}
+
+/* Narrow-phone header: give identity and portal navigation separate rows
+   instead of squeezing four links beside the school brand. */
+@media (max-width: 420px) {
+  .header {
+    height: auto;
+    min-height: 65px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .brand {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .headerRight {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid #edf1f6;
+  }
+  .headerRight a {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stat {
+    min-width: 0;
+  }
+  .stat span {
+    overflow-wrap: anywhere;
+  }
+}
+
+.overdue{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#fde8e8;color:#a52a2a}

@@ -172,6 +172,80 @@ export function getUpcomingTasks(value, className, limit = 3) {
 
 
 /**
+ * Filters valid task records by class, free-text query and calculated status.
+ *
+ * @param {unknown} value
+ * @param {string} className
+ * @param {string} [query]
+ * @param {"todos"|"pendentes"|"atrasadas"|"concluidas"} [status]
+ * @param {Date} [referenceDate]
+ * @returns {Array<{id:number,title:string,subject:string,due:string,done:boolean,className:string}>}
+ */
+export function filterTasks(value, className, query = "", status = "todos", referenceDate = new Date()) {
+  if (!Array.isArray(value) || typeof className !== "string") return [];
+
+  const normalizedQuery = typeof query === "string"
+    ? query.trim().toLocaleLowerCase("pt-BR")
+    : "";
+  const validStatuses = new Set(["todos", "pendentes", "atrasadas", "concluidas"]);
+  const selectedStatus = validStatuses.has(status) ? status : "todos";
+
+  return value.filter((task) => {
+    if (
+      typeof task !== "object" ||
+      task === null ||
+      Array.isArray(task) ||
+      !Number.isSafeInteger(task.id) ||
+      typeof task.title !== "string" ||
+      task.title.trim().length === 0 ||
+      typeof task.subject !== "string" ||
+      !isValidDemoDate(task.due) ||
+      typeof task.done !== "boolean" ||
+      task.className !== className
+    ) return false;
+
+    const matchesQuery = !normalizedQuery ||
+      (task.title + " " + task.subject).toLocaleLowerCase("pt-BR").includes(normalizedQuery);
+    if (!matchesQuery) return false;
+
+    const taskStatus = getTaskDueStatus(task, referenceDate);
+    if (selectedStatus === "pendentes") return taskStatus === "Pendente";
+    if (selectedStatus === "atrasadas") return taskStatus === "Atrasada";
+    if (selectedStatus === "concluidas") return taskStatus === "Concluída";
+    return true;
+  }).sort((a, b) => a.due.localeCompare(b.due) || a.id - b.id);
+}
+
+
+/**
+ * Toggles one task using the latest array snapshot.
+ * Returns a new array and leaves unrelated tasks unchanged.
+ *
+ * @param {unknown} value
+ * @param {number} taskId
+ * @returns {DemoTask[]}
+ */
+export function toggleTaskCompletion(value, taskId) {
+  if (!Array.isArray(value) || !Number.isSafeInteger(taskId)) return Array.isArray(value) ? value : [];
+
+  let matched = false;
+  return value.map((task) => {
+    if (
+      matched ||
+      typeof task !== "object" ||
+      task === null ||
+      Array.isArray(task) ||
+      task.id !== taskId ||
+      typeof task.done !== "boolean"
+    ) return task;
+
+    matched = true;
+    return { ...task, done: !task.done };
+  });
+}
+
+
+/**
  * @typedef {Object} DemoTask
  * @property {number} id
  * @property {string} title
@@ -195,6 +269,64 @@ const isValidDemoDate = (value) => {
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
+
+/**
+ * Resolves a task's current status from completion and its local due date.
+ * @param {unknown} task
+ * @param {Date} [referenceDate]
+ * @returns {"Concluída" | "Atrasada" | "Pendente"}
+ */
+export function getTaskDueStatus(task, referenceDate = new Date()) {
+  if (typeof task !== "object" || task === null || Array.isArray(task)) return "Pendente";
+  if (task.done === true) return "Concluída";
+  if (task.done !== false || !isValidDemoDate(task.due)) return "Pendente";
+
+  const today = getDateInputValue(0, referenceDate);
+  if (!today) return "Pendente";
+  return task.due < today ? "Atrasada" : "Pendente";
+}
+
+/**
+ * Summarizes completion and overdue work for one demo class.
+ * Invalid rows are ignored so dashboard metrics cannot count malformed data.
+ * @param {unknown} value
+ * @param {string} className
+ * @param {Date} [referenceDate]
+ * @returns {{total:number, completed:number, pending:number, overdue:number, completionRate:number}}
+ */
+export function getClassTaskSummary(value, className, referenceDate = new Date()) {
+  if (!Array.isArray(value) || typeof className !== "string") {
+    return { total: 0, completed: 0, pending: 0, overdue: 0, completionRate: 0 };
+  }
+
+  const validTasks = value.filter((task) =>
+    typeof task === "object" &&
+    task !== null &&
+    !Array.isArray(task) &&
+    task.className === className &&
+    Number.isSafeInteger(task.id) &&
+    typeof task.title === "string" &&
+    typeof task.subject === "string" &&
+    isValidDemoDate(task.due) &&
+    typeof task.done === "boolean"
+  );
+  const completed = validTasks.filter((task) => task.done).length;
+  const pending = validTasks.filter((task) => !task.done).length;
+  const today = referenceDate instanceof Date && Number.isFinite(referenceDate.getTime())
+    ? getDateInputValue(0, referenceDate)
+    : "";
+  const overdue = today
+    ? validTasks.filter((task) => !task.done && task.due < today).length
+    : 0;
+  const total = validTasks.length;
+  return {
+    total,
+    completed,
+    pending,
+    overdue,
+    completionRate: total === 0 ? 0 : Math.round((completed / total) * 100),
+  };
+}
 
 /**
  * Migrates legacy tasks to the default demo class and discards malformed rows.
@@ -260,4 +392,89 @@ export function normalizeEvents(value) {
       audience: validAudiences.has(event.audience) ? event.audience : "Todas as turmas",
       description: event.description,
     }));
+}
+
+/**
+ * Restores a complete portal snapshot from local storage or another tab.
+ * Every collection is normalized independently; a missing/invalid collection
+ * falls back to its supplied demo defaults.
+ *
+ * @param {unknown} raw
+ * @param {{notices:unknown[],tasks:unknown[],materials:unknown[],events:unknown[]}} defaults
+ * @returns {{notices:Array<Object>,tasks:DemoTask[],materials:Array<Object>,events:SchoolEvent[]}}
+ */
+export function restorePortalDemoState(raw, defaults) {
+  const fallback = {
+    notices: normalizeNotices(defaults?.notices) ?? [],
+    tasks: normalizeTasks(defaults?.tasks) ?? [],
+    materials: normalizeMaterials(defaults?.materials) ?? [],
+    events: normalizeEvents(defaults?.events) ?? [],
+  };
+
+  if (typeof raw !== "string" || raw.length === 0) return fallback;
+
+  try {
+    const data = JSON.parse(raw);
+    if (typeof data !== "object" || data === null || Array.isArray(data)) return fallback;
+    return {
+      notices: normalizeNotices(data.notices) ?? fallback.notices,
+      tasks: normalizeTasks(data.tasks) ?? fallback.tasks,
+      materials: normalizeMaterials(data.materials) ?? fallback.materials,
+      events: normalizeEvents(data.events) ?? fallback.events,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Serializes only the four canonical portal collections.
+ * Invalid records are removed before data is written or broadcast.
+ *
+ * @param {{notices:unknown[],tasks:unknown[],materials:unknown[],events:unknown[]}} snapshot
+ * @returns {string}
+ */
+export function serializePortalDemoState(snapshot) {
+  const data = snapshot && typeof snapshot === "object" ? snapshot : {};
+  return JSON.stringify({
+    notices: normalizeNotices(data.notices) ?? [],
+    tasks: normalizeTasks(data.tasks) ?? [],
+    materials: normalizeMaterials(data.materials) ?? [],
+    events: normalizeEvents(data.events) ?? [],
+  });
+}
+
+
+/**
+ * Builds a semicolon-delimited report for one class, using the same validated
+ * task set and due-status rules as the portal. Values are escaped for CSV.
+ *
+ * @param {unknown} value
+ * @param {string} className
+ * @param {Date} [referenceDate]
+ * @returns {string}
+ */
+export function buildClassTasksCsv(value, className, referenceDate = new Date()) {
+  if (typeof className !== "string" || className.trim().length === 0) return "";
+
+  const escapeCell = (value) => {
+    const text = String(value ?? "");
+    return /[;"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const header = ["Turma", "Atividade", "Componente", "Prazo de entrega", "Situação"];
+  const rows = filterTasks(value, className, "", "todos", referenceDate).map((task) => [
+    className,
+    task.title,
+    task.subject,
+    new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(new Date(task.due + "T12:00:00")),
+    getTaskDueStatus(task, referenceDate),
+  ]);
+
+  return [header, ...rows]
+    .map((row) => row.map(escapeCell).join(";"))
+    .join("\r\n");
 }
