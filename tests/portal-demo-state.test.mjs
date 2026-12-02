@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getDateInputValue, getNoticesForAudience, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "../src/lib/portal-demo-state.mjs";
+import { getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -237,4 +237,38 @@ test("creates local date input defaults across month and year boundaries", () =>
 test("returns an empty date value for invalid date helper arguments", () => {
   assert.equal(getDateInputValue(Number.NaN, new Date(2026, 11, 1)), "");
   assert.equal(getDateInputValue(1, new Date(Number.NaN)), "");
+});
+
+
+test("classifies overdue, pending and completed tasks using the local school date", () => {
+  const today = new Date(2026, 11, 2, 12, 0, 0);
+  assert.equal(getTaskDueStatus({ due: "2026-12-01", done: false }, today), "Atrasada");
+  assert.equal(getTaskDueStatus({ due: "2026-12-02", done: false }, today), "Pendente");
+  assert.equal(getTaskDueStatus({ due: "2026-12-03", done: false }, today), "Pendente");
+  assert.equal(getTaskDueStatus({ due: "2026-12-01", done: true }, today), "Concluída");
+  assert.equal(getTaskDueStatus({ due: "2026-02-30", done: false }, today), "Pendente");
+});
+
+test("summarizes task completion from one class without counting other classes", () => {
+  const tasks = [
+    { id: 1, title: "Leitura", subject: "Português", due: "2026-12-05", done: true, className: "3º ano · Turma A" },
+    { id: 2, title: "Matemática", subject: "Matemática", due: "2026-12-06", done: false, className: "3º ano · Turma A" },
+    { id: 3, title: "Ciências", subject: "Ciências", due: "2026-12-07", done: false, className: "4º ano · Turma A" },
+    { id: 4, title: "Registro inválido", subject: "História", due: "2026-02-30", done: true, className: "3º ano · Turma A" },
+  ];
+  assert.deepEqual(getClassTaskSummary(tasks, "3º ano · Turma A"), {
+    total: 2,
+    completed: 1,
+    pending: 1,
+    completionRate: 50,
+  });
+});
+
+test("returns a zeroed task summary for empty or invalid class data", () => {
+  assert.deepEqual(getClassTaskSummary([], "3º ano · Turma A"), {
+    total: 0, completed: 0, pending: 0, completionRate: 0,
+  });
+  assert.deepEqual(getClassTaskSummary(null, "3º ano · Turma A"), {
+    total: 0, completed: 0, pending: 0, completionRate: 0,
+  });
 });
