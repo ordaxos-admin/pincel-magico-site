@@ -223,7 +223,7 @@ export function filterTasks(value, className, query = "", status = "todos", refe
  *
  * @param {unknown} value
  * @param {number} taskId
- * @returns {Array<Object>}
+ * @returns {DemoTask[]}
  */
 export function toggleTaskCompletion(value, taskId) {
   if (!Array.isArray(value) || !Number.isSafeInteger(taskId)) return Array.isArray(value) ? value : [];
