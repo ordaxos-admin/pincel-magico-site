@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks, restorePortalDemoState, serializePortalDemoState, toggleTaskCompletion } from "../src/lib/portal-demo-state.mjs";
+import { buildClassTasksCsv, filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, normalizeEvents, normalizeMaterials, normalizeNotices, normalizeTasks, restorePortalDemoState, serializePortalDemoState, toggleTaskCompletion } from "../src/lib/portal-demo-state.mjs";
 
 test("returns null when the stored value is not a material array", () => {
   assert.equal(normalizeMaterials(null), null);
@@ -434,4 +434,33 @@ test("simulates saving in one tab, restoring after reload, and syncing a student
   assert.equal(studentUpdate.tasks[0].done, true);
   assert.equal(syncedTeacherTab.tasks[0].done, true);
   assert.equal(getClassTaskSummary(syncedTeacherTab.tasks, "3º ano · Turma A", new Date(2026, 11, 2, 12)).completionRate, 100);
+});
+
+
+test("builds a class CSV report with local due dates and calculated status", () => {
+  const tasks = [
+    { id: 2, title: "Desafios", subject: "Matemática", due: "2026-12-08", done: false, className: "3º ano · Turma A" },
+    { id: 1, title: "Leitura", subject: "Português", due: "2026-12-01", done: false, className: "3º ano · Turma A" },
+    { id: 3, title: "Concluída", subject: "Ciências", due: "2026-12-02", done: true, className: "3º ano · Turma A" },
+    { id: 4, title: "Outra turma", subject: "História", due: "2026-12-01", done: false, className: "4º ano · Turma A" },
+    { id: 5, title: "Registro inválido", subject: "História", due: "2026-02-30", done: false, className: "3º ano · Turma A" },
+  ];
+
+  assert.equal(buildClassTasksCsv(tasks, "3º ano · Turma A", new Date(2026, 11, 2, 12)), [
+    "Turma;Atividade;Componente;Prazo de entrega;Situação",
+    "3º ano · Turma A;Leitura;Português;01/12/2026;Atrasada",
+    "3º ano · Turma A;Concluída;Ciências;02/12/2026;Concluída",
+    "3º ano · Turma A;Desafios;Matemática;08/12/2026;Pendente",
+  ].join("\r\n"));
+});
+
+test("escapes CSV delimiters, quotes and line breaks and rejects invalid class names", () => {
+  const tasks = [
+    { id: 1, title: 'Projeto; "natureza"\nparte 2', subject: "Ciências", due: "2026-12-03", done: false, className: "3º ano · Turma A" },
+  ];
+  const csv = buildClassTasksCsv(tasks, "3º ano · Turma A", new Date(2026, 11, 2, 12));
+
+  assert.ok(csv.includes('"Projeto; ""natureza""\nparte 2"'));
+  assert.equal(buildClassTasksCsv(tasks, "", new Date(2026, 11, 2)), "");
+  assert.equal(buildClassTasksCsv(null, "3º ano · Turma A"), "Turma;Atividade;Componente;Prazo de entrega;Situação");
 });

@@ -63,6 +63,7 @@ O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e bu
 - [x] Atualizações de registros usam atualizadores funcionais do estado React para preservar alterações rápidas e concorrentes.
 - [x] Dados fictícios permanecem no armazenamento local do navegador e são sincronizados entre abas; nenhuma autenticação/backend foi introduzida.
 - [x] Filtros de atividade por todas, pendentes, atrasadas e concluídas no Portal do Aluno e do Docente; podem ser combinados com busca e turma.
+- [x] Portal do Docente: exportar CSV das atividades válidas da turma selecionada, com prazo e situação calculada; o arquivo não inclui nomes ou dados pessoais de estudantes.
 - [x] 29 casos de teste definidos na suíte; dois novos casos cobrem filtros por classe, busca e situação.
 - [ ] Executar a suíte de 29 testes contra o SHA mais recente: o último workflow #81 aprovado é de uma revisão anterior; Vercel staging confirmou TypeScript e build Next.js no SHA atual.
 - [x] Vercel staging READY no commit `83b4ff056216d24c2825a5190de1d3958ad30c17`; as rotas institucional, aluno e docente foram geradas.

@@ -443,3 +443,38 @@ export function serializePortalDemoState(snapshot) {
     events: normalizeEvents(data.events) ?? [],
   });
 }
+
+
+/**
+ * Builds a semicolon-delimited report for one class, using the same validated
+ * task set and due-status rules as the portal. Values are escaped for CSV.
+ *
+ * @param {unknown} value
+ * @param {string} className
+ * @param {Date} [referenceDate]
+ * @returns {string}
+ */
+export function buildClassTasksCsv(value, className, referenceDate = new Date()) {
+  if (typeof className !== "string" || className.trim().length === 0) return "";
+
+  const escapeCell = (value) => {
+    const text = String(value ?? "");
+    return /[;"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const header = ["Turma", "Atividade", "Componente", "Prazo de entrega", "Situação"];
+  const rows = filterTasks(value, className, "", "todos", referenceDate).map((task) => [
+    className,
+    task.title,
+    task.subject,
+    new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(new Date(task.due + "T12:00:00")),
+    getTaskDueStatus(task, referenceDate),
+  ]);
+
+  return [header, ...rows]
+    .map((row) => row.map(escapeCell).join(";"))
+    .join("\r\n");
+}
