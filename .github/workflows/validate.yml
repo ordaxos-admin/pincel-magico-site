@@ -35,6 +35,9 @@ jobs:
       - name: Run automated tests
         run: npm test
 
+      - name: Validate canonical database migrations and RLS
+        run: npm run test:db
+
       - name: Check TypeScript
         run: npm run typecheck
 

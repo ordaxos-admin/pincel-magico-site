@@ -132,7 +132,22 @@ export default function SchoolHome() {
           <p style={{ gridColumn: "1 / -1", margin: 0, fontSize: 11, color: "#8a6a22" }}>Os portais são protótipos funcionais com dados fictícios, preparados para apresentação e validação com a direção.</p>
         </div>
       </section>
-      <footer id="contato"><div className="wrap footer-grid">
+      <section aria-label="Acesso aos setores de gestão escolar">
+        <div className="wrap" style={{ background: "#fff", border: "1px solid #e4edf7", borderRadius: 24, padding: "30px clamp(18px, 4vw, 42px)", marginTop: 24, marginBottom: 28 }}>
+          <h2 className="section-title">Outras áreas da comunidade escolar</h2>
+          <p style={{ color: "#5e6e86", fontSize: 14 }}>Ambientes demonstrativos para gestão, secretaria, coordenação e responsáveis.</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 14 }}>
+            <a href="/pincelmagico/portal/gestao" style={{ background: "#f5f8fc", borderRadius: 14, padding: 18 }}><strong>Direção e Gestão</strong><span style={{ display: "block", color: "#657990", fontSize: 12, marginTop: 7 }}>Indicadores, equipe, estrutura e gestão administrativa.</span></a>
+            <a href="/pincelmagico/portal/secretaria" style={{ background: "#f5f8fc", borderRadius: 14, padding: 18 }}><strong>Secretaria Escolar</strong><span style={{ display: "block", color: "#657990", fontSize: 12, marginTop: 7 }}>Matrículas, estudantes, documentos e atendimento.</span></a>
+            <a href="/pincelmagico/portal/coordenacao" style={{ background: "#f5f8fc", borderRadius: 14, padding: 18 }}><strong>Coordenação Pedagógica</strong><span style={{ display: "block", color: "#657990", fontSize: 12, marginTop: 7 }}>Turmas, frequência, planos e acompanhamento pedagógico.</span></a>
+            <a href="/pincelmagico/portal/responsavel" style={{ background: "#f5f8fc", borderRadius: 14, padding: 18 }}><strong>Área da Família</strong><span style={{ display: "block", color: "#657990", fontSize: 12, marginTop: 7 }}>Rotina escolar, informações e comunicação com a escola.</span></a>
+            <a href="/pincelmagico/portal/financeiro" style={{ background: "#f5f8fc", borderRadius: 14, padding: 18 }}><strong>Financeiro Escolar</strong><span style={{ display: "block", color: "#657990", fontSize: 12, marginTop: 7 }}>Lançamentos e recebimentos em ambiente demonstrativo.</span></a>
+            <a href="/pincelmagico/portal/biblioteca" style={{ background: "#f5f8fc", borderRadius: 14, padding: 18 }}><strong>Biblioteca</strong><span style={{ display: "block", color: "#657990", fontSize: 12, marginTop: 7 }}>Acervo e controle demonstrativo de empréstimos.</span></a>
+            <a href="/pincelmagico/portal/operacoes" style={{ background: "#f5f8fc", borderRadius: 14, padding: 18 }}><strong>Operações e Infraestrutura</strong><span style={{ display: "block", color: "#657990", fontSize: 12, marginTop: 7 }}>Patrimônio, equipamentos e manutenção.</span></a>
+          </div>
+          <p style={{ color: "#8a6a22", fontSize: 11, marginBottom: 0, marginTop: 14 }}>Todas as áreas são protótipos com dados fictícios; não há login, envio real de mensagens, cobranças ou registros oficiais.</p>
+        </div>
+      </section>      <footer id="contato"><div className="wrap footer-grid">
         <div className="footer-brand"><img className="footer-mascot" src={asset("mascote.png")} alt="" /><span>Centro Educacional<br />Pincel Mágico<small>Educando com amor, respeito e criatividade!</small></span></div>
         <div className="footer-col">Fale Conosco<small><Icon name="chat" className="footer-icon" /> (71) 3240-6239</small></div>
         <div className="footer-col">Endereço<small><Icon name="pin" className="footer-icon" /> Rua Antonino Casaes, 270<br />Chapada do Rio Vermelho, Salvador - BA</small></div>

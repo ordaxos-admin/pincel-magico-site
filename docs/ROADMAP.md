@@ -2,14 +2,14 @@
 
 ## Objetivo
 
-Entregar o site institucional e protótipos funcionais do Portal do Aluno e do Portal do Docente para apresentação e validação com a direção. O foco é exclusivamente o Centro Educacional Pincel Mágico.
+Entregar o site institucional e protótipos funcionais dos setores escolares (Aluno, Docente, Família, Secretaria, Direção, Financeiro, Biblioteca e Operações) para apresentação e validação com a direção. O foco é exclusivamente o Centro Educacional Pincel Mágico.
 
 ## Diretrizes
 
 - Preservar o conceito visual aprovado e a fotografia real da fachada.
 - Não inventar informações institucionais nem apresentar conteúdo demonstrativo como dado oficial.
 - Os dados fictícios são permitidos nos portais de demonstração, desde que claramente identificados e sem dados pessoais reais.
-- Prioridade atual: frontend funcional; autenticação e backend não são requisitos desta etapa.
+- Prioridade atual: estrutura funcional, regras de domínio e SSOT demonstrativo; autenticação/backend reais permanecem separados e não conectados.
 - Não criar botões sem ação; controles demonstrativos devem funcionar localmente.
 - Não conectar banco remoto nem publicar sem autorização explícita.
 
@@ -74,7 +74,7 @@ O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e bu
 1. [x] Corrigir os fluxos de publicação, edição, exclusão e acompanhamento dos portais demonstrativos.
 2. [ ] Continuar a validação funcional com a direção, usando exclusivamente dados fictícios.
 3. [ ] Fazer a revisão visual responsiva de celular/tablet após fechar os fluxos funcionais.
-4. Manter o escopo enxuto; autenticação e backend continuam fora desta etapa.
+4. Manter o escopo enxuto; contratos de domínio podem ser preparados localmente, mas backend/autenticação reais exigem etapa própria.
 
 ## Fora do escopo desta etapa
 
@@ -82,8 +82,245 @@ O commit `f228f88` foi validado pelo workflow #18 com 30 testes, TypeScript e bu
 - Backend, banco de dados ou integração com sistemas escolares.
 - Dados reais de estudantes, responsáveis ou docentes.
 - Multi-escola, SaaS, diretório público, marketplace.
-- Financeiro, cobrança, pagamentos e aplicativos nativos.
+- Cobranças e pagamentos reais, integrações financeiras e aplicativos nativos.
 
 ## Separação entre demonstração e operação real
 
 As rotas de portal são demonstrações abertas, sem privacidade ou segurança de produção. localStorage é apenas armazenamento local do navegador e não constitui backend. Antes de usar dados reais ou disponibilizar serviços escolares, será necessário um projeto separado de autenticação, persistência, autorização, auditoria e LGPD.
+
+## Expansão dos setores escolares
+
+- [x] Criar áreas demonstrativas de Direção/Gestão, Secretaria, Coordenação Pedagógica e Família/Responsável.
+- [x] Organizar módulos demonstrativos de matrículas, estudantes, equipe, turmas, frequência, planejamento pedagógico, atividades, financeiro, biblioteca, patrimônio, comunicação, documentos e relatórios.
+- [x] Integrar os novos acessos à página institucional.
+- [x] Manter os registros fictícios no navegador, com aviso explícito de que não são dados oficiais.
+- [ ] Criar autenticação real e autorização por perfil/registro antes de qualquer uso operacional.
+- [ ] Persistência central de produção, autenticação/RLS, auditoria server-side e Storage privado. Contratos locais de auditoria hash-chain e metadados privados já foram implementados; não substituem backend de produção.
+- [ ] Aprovar fluxos reais de matrículas, frequência, avaliação, financeiro e comunicação com a direção.
+- [ ] Validar acessibilidade, conteúdo e experiência dos novos ambientes com a escola.
+
+A expansão atual é um protótipo funcional local. Permite simular lançamentos e recebimentos, mas não realiza pagamentos/cobranças reais, envio de mensagens, assinatura de documentos ou registro oficial de frequência e matrícula.
+## Expansão dos perfis e setores (02/12/2026)
+
+- [x] Criar portais demonstrativos separados para Direção/Gestão, Secretaria, Coordenação Pedagógica, Família/Responsável, Financeiro, Biblioteca e Operações/Infraestrutura.
+- [x] Acrescentar modelo de nove papéis com permissões por domínio e escopo de turma/estudante.
+- [x] Restringir a política de domínio de docente/coordenação às turmas atribuídas; aluno e responsável precisam de vínculo explícito ao estudante.
+- [x] Adicionar testes de autorização por papel, vínculo, estado e isolamento entre escolas.
+- [x] Corrigir o envio demonstrativo de mensagens pela Família; permitir criar lançamentos financeiros e itens do acervo nos respectivos perfis.
+- [ ] Integrar autenticação de servidor e RLS no banco dedicado da escola.
+- [ ] Validar o fluxo dos setores com a direção e substituir os dados fictícios apenas após aprovação e controles de privacidade.
+
+- [x] Preservação dos registros exclusivos da antiga área operacional e deduplicação por ID durante migração; o Portal pedagógico prevalece em colisões.
+
+## Validação integrada SSOT (02/12/2026)
+
+- [x] Gravação idempotente do snapshot canônico: não executar `localStorage.setItem` quando o conteúdo não mudou, evitando eventos de armazenamento redundantes entre abas.
+- [x] Migração de primeira instalação corrigida: defaults de tarefas e comunicados são aplicados quando não existe fonte antiga; coleções vazias explicitamente salvas em legado continuam vazias.
+- [x] Testes de regressão para primeira instalação, coleções legadas intencionalmente vazias, leituras/gravações sem alteração e uma única gravação quando há mudança real.
+- [x] Suíte completa: 78 testes aprovados, 0 falhas; `npm run typecheck` aprovado e `git diff --check` limpo.
+- [x] Build final de produção `npm run build -- --webpack` concluído após a correção de defaults, com código 0 em Next.js 16.4.6.
+- [x] Smoke HTTP local: 200 na página institucional, nos portais de Aluno e Docente e nos sete setores; rota desconhecida retorna 404.
+- [x] Smoke responsivo em 4 áreas (institucional, aluno, docente e gestão) e 3 larguras (390, 768 e 1366 px): sem overflow horizontal do documento; menus móveis usam rolagem horizontal intencional.
+- [x] Sincronização real entre duas abas após hidratação: aluno recebeu a tarefa criada no docente e sua remoção; 2 eventos de storage, 0 gravações de eco na aba receptora; três tarefas de seed mantidas.
+- [x] Ampliar o envelope canônico `operations` com planos de mensalidade, recebimentos, períodos letivos, disciplinas, avaliações e notas, preservando a coleção antiga de cobranças.
+- [x] Mensalidades: planos por estudante, valor, desconto/bolsa, competência, vencimento, geração idempotente e cálculo de saldo.
+- [x] Recebimentos: aceitar pagamento parcial/integral, manter histórico e impedir baixa maior que o saldo.
+- [x] Avaliações: cadastrar disciplina, turma, período, data e peso; nota única por estudante/avaliação, com atualização sem duplicação.
+- [x] Boletim: médias ponderadas por disciplina e geral, com pendências explícitas para avaliações sem nota.
+- [x] Integrar lançamento de avaliações ao Portal do Docente e consulta do boletim ao Portal do Aluno; Família/Responsável consulta apenas o estudante demonstrativo vinculado.
+- [x] Incluir permissões de domínio para avaliação, notas e boletim; professor/coordenação precisam de escopo de turma e aluno/responsável precisam do vínculo exato ao estudante.
+- [x] Suíte validada: 93 testes aprovados, 0 falhas; TypeScript aprovado e `git diff --check` limpo.
+- [ ] Confirmar critérios oficiais de cálculo, aprovação, recuperação, faltas e fechamento de período com a direção; não foram presumidos.
+- [ ] Revisão visual detalhada permanece adiada por prioridade do usuário.
+- [x] Build de produção Next.js 16.4.6/Webpack concluído após a integração acadêmica e financeira, código 0.
+- [x] E2E no Chrome isolado contra o build de produção: geração de 2 mensalidades em 2027-01, repetição idempotente sem duplicar, recebimento parcial de R$ 100 com saldo R$ 380, criação de avaliação pelo docente, lançamento de nota 8,2, leitura do boletim pelo aluno e consulta do histórico pela família.
+- [x] Persistência do teste integrada pelo mesmo envelope canônico e pela mesma origem; a atualização feita pelo docente foi lida pelo aluno e pela família.
+- [x] Cadastro central de turmas com ID estável, etapa, ano, turno, sala, capacidade e estado; rejeita duplicidade de ID/nome por ano e bloqueia inativação enquanto existirem estudantes ativos vinculados.
+- [x] Cadastro curricular central de disciplinas por etapa e carga horária; novas avaliações e atividades escolhem disciplinas ativas e preservam referências históricas.
+- [x] Vincular estudante, matrícula, atividade, material e avaliação a IDs de turma, mantendo `className` para compatibilidade de dados anteriores.
+- [x] Separar a entrega de atividade por estudante: uma entrega por tarefa/estudante, com status, data e feedback; atualizar uma entrega não altera colegas nem a tarefa compartilhada.
+- [x] Acompanhamento docente calculado a partir dos estudantes ativos da turma e das entregas individuais, sem contagens fixas de estudantes.
+- [x] Chamada diária com um registro por estudante/data, estados presente/falta/falta justificada/atrasado, correção sem duplicar e histórico de datas anteriores.
+- [x] Fluxo de matrícula: pré-matrícula → análise → documentos → conferência → efetivação. Efetivação exige checklist completo, turma ativa e capacidade; cria estudante vinculado e grava o vínculo de volta na matrícula.
+- [x] Compatibilidade de matrículas antigas que possuem apenas texto documental como `2 de 4` ou `4 de 4`.
+- [x] Testes de domínio adicionados para turma/capacidade, disciplina, matrícula e efetivação, frequência por data e entrega individual; persistência SSOT cobre entrega, turma, matrícula, estudante e financeiro no mesmo envelope.
+- [x] Contrato de metadados de documentos privados: chave tenant-scoped, recibo privado, MIME/tamanho allowlist, estados e permissões; coleção canônica operations.documents.
+- [ ] Upload/storage real e conferência documental permanecem pendentes; o checklist de matrícula continua demonstrativo.
+- [ ] Confirmar com a direção lista documental oficial, política de transferência, calendário e critérios de promoção/reprovação; não foram inventados.
+- [x] E2E Chrome isolado: entrega individual no Portal do Aluno gravada no snapshot canônico e refletida no acompanhamento do Docente (1/1, 100%), sem alterar o estado da tarefa compartilhada.
+- [x] E2E Chrome isolado: chamada diária alterada para "Falta" persistida por estudante, turma e data, preservando a entrega individual.
+- [x] E2E Chrome isolado: cadastro de disciplina e turma com capacidade realizado pelos formulários da Direção e confirmado no store canônico.
+- [x] E2E Edge headless com perfil temporário: pré-matrícula → análise → 4/4 documentos → conferência → efetivação; estudante vinculado à turma e persistido no SSOT após reload, sem duplicação nem exceções JS.
+- [ ] Integração de banco, autenticação de servidor, RLS e auditoria server-side pendentes. A trilha local hash-chain é verificável, mas não inviolável; nenhum dado real nem cobrança real deve entrar no protótipo.
+- [ ] Revisão visual continua adiada por prioridade do usuário.
+- [ ] Alterações continuam locais no branch de trabalho; ainda não foram enviadas, integradas ou implantadas.
+
+## Validação final de integração (02/12/2026)
+
+- [x] `npm run typecheck` aprovado após centralizar a resolução de turmas por profissional (`getClassesAssignedToStaff`).
+- [x] Suíte completa: 133 testes aprovados, 0 falhas; `npm run typecheck` aprovado e `git diff --check` sem erros.
+- [x] Build Next.js 16.4.6/Webpack final concluído com código 0 e `BUILD_ID` presente (`XETHxE3z3BuqvZnjS0se2`).
+- [x] Smoke HTTP no build final: página institucional e 9 rotas de portal com HTTP 200; rota desconhecida com HTTP 404.
+- [x] Testes E2E headless com perfil temporário isolado; processo e perfil de teste encerrados ao final.
+- [x] Fluxo browser completo da Secretaria verificado: checklist documental, efetivação, vínculo de estudante/turma e persistência após recarga.
+- [ ] Persistência real, autenticação de servidor, RLS, auditoria server-side e upload privado permanecem pendentes; manter somente dados fictícios neste protótipo.
+- [ ] Publicação/merge/push ainda não autorizados; branch local continua alinhada ao remoto e sem commits novos.
+
+
+## Contratos estruturais locais (02/12/2026)
+
+- [x] SSOT demonstrativo ampliado com operations.documents e operations.auditEvents; escola identificada pelo slug canônico pincelmagico.
+- [x] Trilha local SHA-256 encadeada, allowlist de eventos/metadata, verificação de cadeia, filtros por papel/tenant e guard append-only no store.
+- [x] Registro metadata-only de documentos privados, chaves de objeto tenant-scoped, recibo de upload privado, limites de MIME/tamanho, estados de revisão/arquivamento e política de acesso.
+- [x] E2E completo da Secretaria validado; 30 testes direcionados dos contratos aprovados.
+- [ ] localStorage não é backend seguro; implementar autenticação, RLS, persistência central, auditoria server-side e Supabase Storage privado antes de uso real.
+- [ ] Nenhuma alteração foi enviada, integrada ou publicada; manter as alterações no checkout local até autorização.
+
+## Fundacao relacional SSOT e seguranca — execucao local (02/12/2026)
+
+- [x] Instalar Supabase CLI e inicializar a estrutura local sem vincular um projeto remoto.
+- [x] Criar dez migrations versionadas com UUIDs, school_id, FKs compostas e dominios de secretaria, organizacao, equipe, pedagogia, financeiro, comunicacao e operacoes.
+- [x] Habilitar RLS nas 57 tabelas publicas; criar 117 politicas com escopo por escola, perfil e vinculo.
+- [x] Criar seed idempotente da escola Pincel Magico e 13 etapas piloto G2-G5 e 1o-9o ano, pendentes de confirmacao formal da direcao.
+- [x] Criar bucket privado de documentos com limite e MIME permitidos; acesso familiar somente a documentos verificados.
+- [x] Criar Auth SSR com getClaims(), membership ativo e bloqueio de rotas sem configuracao/identidade.
+- [x] Criar RPCs transacionais para cobranca, confirmacao de recebimento, aprovacao e liquidacao de contas a pagar.
+- [x] Adicionar test:db ao GitHub Actions para aplicar migrations, conferir RLS e testar transacoes financeiras em Postgres embutido.
+- [x] Validacao local: 10 migrations; 57/57 tabelas com RLS; 117 politicas; tenant membership RLS; usuario sem membership sem acesso; RPC sem ator negada; pagamento confirmado, excesso revertido e despesa liquidada.
+- [ ] Provisionar e aprovar projeto Supabase exclusivo da escola, conferir plano, custo, backups e credenciais.
+- [ ] Aplicar migrations no projeto dedicado somente apos confirmar o destino.
+- [ ] Validar Auth, RLS, Storage e isolamento com usuarios de teste no Supabase real.
+- [ ] Implementar repositorios transacionais server-side para cada portal e substituir localStorage em producao.
+- [ ] Integrar upload privado, auditoria server-side e notificacoes.
+- [ ] Integrar provedor de pagamentos, estornos, extratos e conciliacao bancaria.
+- [ ] Confirmar calendarios, documentos, criterios pedagogicos, regras financeiras e relatorios com a direcao.
+- [ ] Homologar os nove perfis e fluxos completos antes de inserir qualquer dado oficial.
+
+Nenhuma migration foi executada em banco hospedado; nao houve commit, push ou deploy.
+
+## Atualizacao SSOT - transacao de matricula (02/12/2026)
+
+- [x] Completar a 11a migration: `confirm_school_enrollment` como RPC transacional no Postgres.
+- [x] Exigir `school_settings.enrollment.required_document_types` configurado pela direcao; nao existe lista obrigatoria presumida no codigo.
+- [x] Conferir etapa, ano letivo, turma ativa, data de inicio e capacidade sob bloqueio da linha da turma.
+- [x] Criar estudante ou reativar/revincular estudante existente com validacao de nome e data de nascimento.
+- [x] Exigir pelo menos um responsavel legal ativo e criar os vinculos familiares, respeitando o responsavel financeiro e o contato principal.
+- [x] Transferir documentos verificados do protocolo para o cadastro do estudante; documentos pendentes permanecem ligados ao protocolo.
+- [x] Fechar o vinculo anterior da turma e manter historico datado na rematricula.
+- [x] Garantir idempotencia: repetir a mesma confirmacao nao cria estudante nem vinculo duplicado.
+- [x] Bloquear o perfil Financeiro de confirmar matricula.
+- [x] Criar `scripts/test-school-enrollment-rpc.mjs` com nove cenarios transacionais.
+- [x] Expandir `npm run test:db` para executar schema/RLS, operacoes financeiras e matricula; o CI ja chama esse comando antes do typecheck/build.
+
+Estado atualizado do esquema (validado em 02/12/2026): 13 migrations; 57 tabelas publicas; RLS em 57/57; 118 politicas. Testes transacionais de matricula passaram nos nove cenarios no Postgres embutido (PGlite). Isso ainda nao substitui Supabase hospedado, Auth real ou Storage real. Nenhuma migration foi aplicada remotamente; sem dados pessoais reais, commit, push ou deploy.
+
+## API da Secretaria e politica de documentos (02/12/2026)
+
+- [x] Criar repositorio server-only da fila de matriculas, detalhe, contatos e documentos.
+- [x] Criar `GET /api/enrollments`, `GET /api/enrollments/[enrollmentId]` e `POST /api/enrollments` com consulta por school_id e membership ativo.
+- [x] Criar `GET/PUT /api/enrollments/requirements`; Direcao configura a lista documental e Secretaria apenas consulta.
+- [x] Adicionar politica RLS dedicada para a Secretaria ler somente `enrollment.required_document_types`; alteracao continua exclusiva da Direcao.
+- [x] Bloquear endpoints com 503 explicito quando a base oficial nao esta configurada; nenhum dado local/demo e tratado como registro oficial.
+- [x] Validar migrations e RLS: 13 migrations, 57 tabelas protegidas, 118 politicas; financeiro e nove cenarios de matricula aprovados em PGlite local.
+- [x] TypeScript aprovado; build Webpack deve incluir fila, detalhe e politica documental.
+
+### Proxima etapa
+- [ ] Integrar a tela da Secretaria a esses endpoints quando o Supabase dedicado estiver provisionado.
+- [ ] Provisionar o projeto Supabase exclusivo, inserir credenciais protegidas e testar Auth/RLS/Storage reais.
+- [ ] Homologar com a Direcao a lista de documentos obrigatorios antes de ativar confirmacoes oficiais.
+
+### Enrollment class allocation
+- Added a server-only class-options query scoped to the enrollment school, academic year and education stage.
+- Occupancy and vacancies are calculated from dated active roster placements; an existing student is excluded from its own capacity count.
+- Added `GET /[school]/api/enrollments/[enrollmentId]/classes`, restricted to Direction/Secretariat memberships and `private, no-store` responses.
+- Final class availability is revalidated transactionally by `confirm_school_enrollment`; the options endpoint is advisory and never substitutes for the RPC.
+
+### Secretariat document review
+- Added private, 60-second signed document preview for active Direction/Secretariat membership; raw storage object keys are not exposed.
+- Added verify/reject endpoint for received enrollment documents, with allowlisted rejection reason, reviewer identity and timestamp.
+- The server performs a conditional update from `received` only, so stale or duplicate review attempts cannot overwrite a completed review.
+- Enrollment details now expose active/inactive contact state; confirmation requires an active legal guardian, matching the transaction guard.
+
+### Academic setup and approval governance
+- Added migration 12: the 13 initial stage rows become inactive until Direction records an explicit approval actor and timestamp.
+- Database triggers block active classes and student placements attached to stages that have not been approved.
+- Added Direction-only APIs for listing stages/years/classes, creating planned academic years, approving stage definitions and creating classes.
+- Connected the live Direction portal to a configuration workspace for these actions. The UI does not invent dates, class sections, capacities, shifts or approvals.
+- Added local Postgres tests proving unapproved stages cannot receive active classes and approved stages can.
+
+### Academic calendar and year activation
+- Added migration 13 with transactions to create non-overlapping academic terms and open a planned year only after valid periods are configured.
+- Supports bimesters, trimesters, semesters, annual or custom periods without imposing an assumed institutional calendar.
+- Annual periods are exclusive. Period dates must be contained by the school year, and period sequence is allocated under the year row lock.
+- Opening is atomic: the academic year and its planned periods switch to `open` together; the calendar is immutable through the current setup workflow after opening.
+- Added Direction APIs and UI to create periods, inspect their order and dates, and open the year.
+- Added seven Postgres scenarios for calendar readiness, dates/overlaps, least privilege, atomic activation, and annual-period exclusivity.
+
+### Student registry and class lifecycle
+- Added migration 14: placement metadata records operator, reason and predecessor for an auditable dated history.
+- Removed direct authenticated placement writes. Initial enrollment remains the canonical transactional path; all later class movements require the transfer RPC.
+- Added a row-locked class transfer transaction with active student, active class, open year, approved stage, effective-date and capacity checks. The previous placement closes one day before the new placement; the student stage changes atomically.
+- Added registry/list/detail, date-aware destination-class options, transfer and private-document preview APIs.
+- Added Secretariat workspace navigation between Matrículas and Estudantes with individual records, guardians, documents, class history and movement controls.
+- Added nine Postgres scenarios proving transfer history, identity/reason, retry safety, capacity rollback, date validation, status/role denial and direct-write RLS blocking.
+
+### Student identity, guardian governance and departure
+- Migration 16 adds a row-locking database guard: active recurring billing plans cannot be created or reactivated for a student whose institutional record is closed.
+- Added migration 15 for actor-attributed student profile updates, shared school-contact/guardian management and atomic student departure, plus migration 16 for financial closeout.
+- Direct authenticated mutations of `students`, `school_contacts` and `student_guardians` are no longer allowed; writes are routed through tenant-scoped RPCs.
+- Active students retain at least one active legal guardian and one active primary guardian. A primary guardian must be active and legally responsible; switching primary is atomic.
+- Student exit supports external transfer, withdrawal/inactivation, graduation and cancellation. The date, reason, notes and operator are recorded while the dated class placement and active/suspended recurring billing plans are closed transactionally; documents, issued receivables, confirmed payments, allocations, reversals and academic history remain intact.
+- Added API routes and connected the operations to the student detail screen; local demo data is not promoted to official records.
+- Added 15 PGlite scenarios for identity, guardian governance, student exit, recurring billing closeout, audit history, payment/receivable preservation and refusal to reactivate plans for closed students.
+### Financeiro: consulta institucional canônica
+- Added migration 17 with `public.get_school_finance_overview`, a tenant-scoped, Finance/Direção-only read model. It returns bounded lists of plans, receivables, payments, payables, cash accounts and cash movements; student/vendor fields are limited to display names.
+- Contract and receivable balances are derived from the billing plan and allocation/reversal ledgers. Cash position is derived from opening balances and cash transactions; the browser does not calculate official totals.
+- Added `GET /[school]/api/finance`, `school-finance.ts` and the production `SchoolFinanceWorkspace`. The Finance portal no longer renders the not-ready placeholder in live mode.
+- Secretariat and cross-tenant access are denied by the RPC; Finance and Direction read only their own school. UI exposes the current read-only scope and never falls back to local demo data.
+- Added a dedicated PGlite test with 17 assertions for calculations, display labels, tenant isolation and role separation.### Financeiro: conciliação bancária
+- Migration 19 adds idempotent bank statement import (up to 1,000 lines per batch) and append-only one-to-one reconciliation against existing cashbook entries.
+- Imported line identifiers cannot be reused with changed date, amount, description or reference; repeated identical batches are safe and skip duplicates.
+- Matching requires the same cash account, signed direction, exact amount and a date difference of at most seven calendar days. It never creates or edits cash transactions.
+- Added `GET/POST /[school]/api/finance/bank-reconciliation`, typed server service, CSV import panel, candidate matching and matched/unmatched views.
+- `scripts/test-school-bank-reconciliation-rpc.mjs` covers import idempotency, rollback on identifier conflict, invalid lines/accounts, match constraints, one-to-one behavior, RLS and tenant isolation (27 assertions).### Financeiro: estornos com autorização segregada
+- Migration 20 adds immutable reversal decisions and approval links. Finance/Direction can request a partial reversal against a confirmed payment allocation; the request reserves the amount immediately to prevent concurrent over-refunds.
+- A different active Direction operator must approve or reject. Self-approval is denied. An approval appends a confirmed reversal record and a refund cash outflow in one transaction; rejection records the decision and releases the reservation.
+- The original receipt, allocation and payment history are preserved. Charge balances are recalculated from confirmed allocations less confirmed reversals.
+- Added `GET/POST /[school]/api/finance/reversals`, typed service operations, pending approvals, available refundable balances, and recent decision history in the Finance portal.
+- `scripts/test-school-payment-reversal-rpc.mjs` covers eight scenarios and 24 assertions, including amount reservations, segregated approval, repeated approval, rejection, refund cashbook and tenant isolation.
+## Financeiro — ciclo de vida de cobranças e contratos (03/12/2026)
+
+- [x] Anulação transacional de cobrança emitida sem alocação de recebimento; exige motivo, preserva os livros e grava evento imutável.
+- [x] Bloquear anulação de cobrança com qualquer histórico de alocação; o caminho correto para devolver dinheiro continua sendo o fluxo de estorno aprovado pela Direção.
+- [x] Suspender, retomar e encerrar contratos por RPC exclusiva da Direção, com motivo obrigatório e histórico anterior/novo append-only; retomada só volta a gerar mensalidades a partir da próxima competência integral, sem retroativos.
+- [x] Encerramento contratual limitado ao primeiro dia de competência futura; define ends_on no dia anterior para não gerar mensalidade na competência encerrada.
+- [x] Integrar serviço, API e interface do Financeiro; sem alteração manual de valores de cobranças já emitidas; a elegibilidade usa a existência de alocação histórica, inclusive após estorno integral.
+- [x] Validar o ciclo de vida financeiro: 11 cenários/27 assertions; suíte completa atualizada para 23 migrations, 60/60 tabelas públicas com RLS e 113 políticas, incluindo frequência institucional.
+- [x] Build Next.js 16.4.6/Webpack aprovado após a integração, incluindo TypeScript concluído em 10,2 s; geração das rotas concluída.
+- [ ] Manter migrations locais até configurar e aprovar o projeto Supabase exclusivo da escola. Nenhuma migration remota, commit, push ou deploy foi executado.
+
+## Frequência institucional — chamada transacional e portal docente (03/12/2026)
+
+- [x] Migration 22: chamada por sessão de aula, exatamente um registro por estudante do roster datado e atribuição válida de professor/substituto.
+- [x] Correções com justificativa obrigatória e trilha append-only com ator e valores anterior/novo.
+- [x] Bloquear writes diretos em attendance_records e lesson_sessions; gravação oficial somente pela RPC transacional.
+- [x] Migration 23: RPCs de leitura para turmas permitidas por profissional/data e workspace completo com período, disciplina, profissionais, estudantes e chamadas existentes.
+- [x] Serviço server-only e GET/POST /[school]/api/academic/attendance, derivados da sessão e do membership ativo.
+- [x] Conectar /[school]/portal/docente ao diário autenticado e manter o modo demo separado.
+- [x] Teste PGlite da frequência: 9 cenários e 34 assertions; migrations/RLS/RPC completo aprovado com 23 migrations, 60/60 tabelas protegidas e 113 políticas.
+- [x] npm test: 133/133; npm run typecheck: aprovado.
+- [ ] Homologar Auth/RLS/Storage e frequência com perfis reais de Direção, Coordenação e Docência no Supabase institucional dedicado.
+- [ ] Confirmar com a Direção critérios oficiais de minutos/carga horária, tolerância de atrasos, justificativas e fechamento de frequência antes de uso real.
+- [ ] Integrar diário de aula, conteúdo ministrado, avaliações/nota e boletim publicados ao mesmo ciclo pedagógico; não presumir regras de promoção ou recuperação.
+
+Nenhuma migration remota foi aplicada. Sem dados reais, commit, push ou deploy.
+## Financeiro — versões futuras de contratos (03/12/2026)
+
+- [x] Preservar um ID canônico por contrato e acrescentar versões completas imutáveis com vigência por competência.
+- [x] Permitir que a Direção agende mudança de descrição, valor, bolsa/desconto e dia de vencimento para o primeiro dia de um mês futuro.
+- [x] Registrar termos anteriores, termos novos, motivo, autor e data; bloquear atualização/exclusão do histórico.
+- [x] Fazer a geração mensal resolver a versão válida para cada competência, sem reescrever mensalidades, recebimentos, alocações ou caixa já registrados; obrigar versões futuras a seguir ordem cronológica.
+- [x] Bloquear alteração quando qualquer cobrança já foi criada na competência de destino ou depois; uma competência já consumida por cobrança anulada não pode ser reutilizada.
+- [x] Integrar a API e a interface da Direção; Financeiro e Secretaria não podem agendar novas condições.
+- [x] Testes dedicados: 11 cenários/32 assertions; TypeScript aprovado; suíte integrada de migrations/RLS aprovada.
+- [x] Validação final: 24 migrations; 61/61 tabelas públicas com RLS; 114 políticas; test:db integral aprovado; 133/133 testes gerais; TypeScript, build Webpack e smoke HTTP aprovados; git diff --check limpo.

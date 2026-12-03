@@ -1,44 +1,35 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { SchoolEvent as DomainSchoolEvent, SchoolMaterial, SchoolNotice, SchoolTask, SchoolRole, SchoolOperationsData } from "@/lib/school-domain";
+import { initialOperationsData, initialSchoolData } from "@/lib/school-demo-defaults.mjs";
+import SchoolAcademicFinancePanel from "./school-academic-finance-panel";
+import SchoolAttendancePanel from "./school-attendance-panel";
+import { SCHOOL_DEMO_STORAGE_KEY, ensureSchoolDemoStore, parseSchoolDemoStore, writeSchoolDemoSection } from "@/lib/school-demo-store.mjs";
+import { getClassesAssignedToStaff, getStudentTaskSubmission, upsertTaskSubmission } from "@/lib/school-registry.mjs";
 import styles from "./portal-demo.module.css";
-import { buildClassTasksCsv, filterTasks, getClassTaskSummary, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, restorePortalDemoState, serializePortalDemoState, toggleTaskCompletion } from "@/lib/portal-demo-state.mjs";
+import { buildClassTasksCsv, filterTasks, getDateInputValue, getNoticesForAudience, getTaskDueStatus, getUpcomingTasks, restorePortalDemoState } from "@/lib/portal-demo-state.mjs";
 
-type Role = "aluno" | "docente";
-type Material = { id: number; title: string; subject: string; description: string; className: string };
-type Notice = { id: number; title: string; body: string; date: string; audience: string };
-type Task = { id: number; title: string; subject: string; due: string; done: boolean; className?: string };
-type SchoolEvent = { id: number; title: string; date: string; time: string; audience: string; description: string };
+type Role = Extract<SchoolRole, "student" | "teacher">;
+type Material = SchoolMaterial;
+type Notice = SchoolNotice;
+type Task = SchoolTask;
+type SchoolEvent = DomainSchoolEvent;
 
-const initialNotices: Notice[] = [
-  { id: 1, title: "Bem-vindos ao portal demonstrativo", body: "Este espaço apresenta como a escola poderá compartilhar informações com as famílias.", date: "Hoje", audience: "Todas as turmas" },
-  { id: 2, title: "Projeto de leitura", body: "Exemplo de comunicado: acompanhe as atividades de leitura da turma nesta área.", date: "Ontem", audience: "3º ano · Turma A" },
-];
-const initialMaterials: Material[] = [
-  { id: 1, title: "Caderno de leitura", subject: "Língua Portuguesa", description: "Leia o texto escolhido em sala e registre três ideias principais.", className: "3º ano · Turma A" },
-  { id: 2, title: "Desafios com números", subject: "Matemática", description: "Pratique adição e subtração usando situações do cotidiano.", className: "3º ano · Turma A" },
-  { id: 3, title: "Pequenos exploradores", subject: "Ciências", description: "Observe uma planta e descreva o que ela precisa para crescer.", className: "3º ano · Turma A" },
-];
-const initialEvents: SchoolEvent[] = [
-  { id: 1, title: "Roda de leitura", date: "2026-12-08", time: "09:00", audience: "3º ano · Turma A", description: "Momento de leitura compartilhada na sala." },
-  { id: 2, title: "Encontro de encerramento", date: "2026-12-19", time: "10:00", audience: "Todas as turmas", description: "Atividade coletiva demonstrativa de encerramento." },
-];
-const initialTasks: Task[] = [
-  { id: 1, title: "Leitura e interpretação", subject: "Língua Portuguesa", due: "2026-12-12", done: false, className: "3º ano · Turma A" },
-  { id: 2, title: "Desafios de matemática", subject: "Matemática", due: "2026-12-15", done: false, className: "4º ano · Turma A" },
-  { id: 3, title: "Conhecendo a natureza", subject: "Ciências", due: "2026-12-18", done: true, className: "5º ano · Turma B" },
-];
+const { notices: initialNotices, tasks: initialTasks, materials: initialMaterials, events: initialEvents } = initialSchoolData;
+
 
 
 
 export default function PortalDemo({ role }: { role: Role }) {
-  const isTeacher = role === "docente";
+  const isTeacher = role === "teacher";
   const [tab, setTab] = useState("inicio");
   const [selectedClass, setSelectedClass] = useState("3º ano · Turma A");
-  const [notices, setNotices] = useState(initialNotices);
-  const [tasks, setTasks] = useState(initialTasks);
-  const [materials, setMaterials] = useState(initialMaterials);
-  const [events, setEvents] = useState(initialEvents);
+  const [notices, setNotices] = useState<Notice[]>(initialNotices as Notice[]);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks as Task[]);
+  const [materials, setMaterials] = useState<Material[]>(initialMaterials as Material[]);
+  const [events, setEvents] = useState<SchoolEvent[]>(initialEvents as SchoolEvent[]);
+  const [operations, setOperations] = useState(initialOperationsData as SchoolOperationsData);
   const [query, setQuery] = useState("");
   const [taskStatusFilter, setTaskStatusFilter] = useState<"todos" | "pendentes" | "atrasadas" | "concluidas">("todos");
   const [noticeTitle, setNoticeTitle] = useState("");
@@ -68,13 +59,8 @@ export default function PortalDemo({ role }: { role: Role }) {
     setEventDate(getDateInputValue(3));
   }, []);
 
-  const storageKey = "pincelmagico-portal-demo-v1";
-  const demoDefaults = {
-    notices: initialNotices,
-    tasks: initialTasks,
-    materials: initialMaterials,
-    events: initialEvents,
-  };
+  const storageKey = SCHOOL_DEMO_STORAGE_KEY;
+  const demoDefaults = initialSchoolData;
 
   useEffect(() => {
     setTaskDue(getDateInputValue(7));
@@ -83,11 +69,13 @@ export default function PortalDemo({ role }: { role: Role }) {
 
   useEffect(() => {
     try {
-      const restored = restorePortalDemoState(localStorage.getItem(storageKey), demoDefaults);
+      const snapshot = ensureSchoolDemoStore(localStorage, { school: demoDefaults, operations: initialOperationsData });
+      const restored = restorePortalDemoState(JSON.stringify(snapshot.school), demoDefaults);
       setNotices(restored.notices as Notice[]);
       setTasks(restored.tasks as Task[]);
       setMaterials(restored.materials as Material[]);
       setEvents(restored.events as SchoolEvent[]);
+      setOperations(snapshot.operations as SchoolOperationsData);
     } catch {
       setSaved(false);
     } finally {
@@ -98,11 +86,14 @@ export default function PortalDemo({ role }: { role: Role }) {
   useEffect(() => {
     function syncFromOtherTab(event: StorageEvent) {
       if (event.key !== storageKey) return;
-      const restored = restorePortalDemoState(event.newValue, demoDefaults);
+      const snapshot = parseSchoolDemoStore(event.newValue);
+      if (!snapshot) return;
+      const restored = restorePortalDemoState(JSON.stringify(snapshot.school), demoDefaults);
       setNotices(restored.notices as Notice[]);
       setTasks(restored.tasks as Task[]);
       setMaterials(restored.materials as Material[]);
       setEvents(restored.events as SchoolEvent[]);
+      setOperations(snapshot.operations as SchoolOperationsData);
     }
     window.addEventListener("storage", syncFromOtherTab);
     return () => window.removeEventListener("storage", syncFromOtherTab);
@@ -111,21 +102,104 @@ export default function PortalDemo({ role }: { role: Role }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(storageKey, serializePortalDemoState({ notices, tasks, materials, events }));
+      writeSchoolDemoSection(localStorage, "school", { notices, tasks, materials, events }, { school: demoDefaults, operations: initialOperationsData });
       setSaved(true);
     } catch { setSaved(false); }
   }, [notices, tasks, materials, events, hydrated]);
 
-  const studentTasks = tasks.filter(task => task.className === "3º ano · Turma A");
-  const studentNotices = getNoticesForAudience(notices, "3º ano · Turma A");
-  const upcomingStudentTasks = getUpcomingTasks(studentTasks, "3º ano · Turma A");
-  const selectedClassSummary = getClassTaskSummary(tasks, selectedClass);
+  const linkedStudent = operations.students.find((student) => student.id === 1);
+  const studentClassName = linkedStudent?.className ?? "3º ano · Turma A";
+  const teacherClasses = getClassesAssignedToStaff(operations.classes, operations.staff, 1);
+  const studentTasks = useMemo(() => tasks
+    .filter((task) => linkedStudent?.classId
+      ? task.classId === linkedStudent.classId || (!task.classId && task.className === studentClassName)
+      : task.className === studentClassName
+    )
+    .map((task) => {
+      const submission = linkedStudent
+        ? getStudentTaskSubmission(operations.taskSubmissions, task.id, linkedStudent.id)
+        : null;
+      return {
+        ...task,
+        done: submission?.status === "Entregue" || submission?.status === "Atrasada" || submission?.status === "Corrigida",
+      };
+    }), [tasks, studentClassName, operations.taskSubmissions, linkedStudent?.id]);
+  const studentNotices = getNoticesForAudience(notices, studentClassName);
+  const upcomingStudentTasks = getUpcomingTasks(studentTasks, studentClassName);
+  const selectedClassId = operations.classes.find((item) => item.name === selectedClass)?.id;
+  const selectedClassTasks = tasks.filter((task) => selectedClassId
+    ? task.classId === selectedClassId || (!task.classId && task.className === selectedClass)
+    : task.className === selectedClass
+  );
+  const selectedClassStudents = operations.students.filter((student) =>
+    selectedClassId
+      ? student.classId === selectedClassId || (!student.classId && student.className === selectedClass)
+      : student.className === selectedClass
+  );
+  const selectedClassProgress = selectedClassStudents.map((student) => {
+    const completed = selectedClassTasks.filter((task) => {
+      const submission = getStudentTaskSubmission(operations.taskSubmissions, task.id, student.id);
+      return submission && ["Entregue", "Atrasada", "Corrigida"].includes(submission.status);
+    }).length;
+    return {
+      student,
+      completed,
+      total: selectedClassTasks.length,
+      percentage: selectedClassTasks.length ? Math.round(completed / selectedClassTasks.length * 100) : 0,
+    };
+  });
+  const teacherTaskViews = selectedClassTasks.map((task) => ({ ...task, done: false }));
+  const expectedSubmissions = selectedClassTasks.length * selectedClassStudents.length;
+  const completedSubmissions = operations.taskSubmissions.filter((submission) =>
+    submission.className === selectedClass &&
+    selectedClassTasks.some((task) => task.id === submission.taskId) &&
+    ["Entregue", "Atrasada", "Corrigida"].includes(submission.status)
+  ).length;
+  const selectedClassSummary = {
+    total: selectedClassTasks.length,
+    completionRate: expectedSubmissions ? Math.round(completedSubmissions / expectedSubmissions * 100) : 0,
+    overdue: selectedClassTasks.filter((task) => getTaskDueStatus({ ...task, done: false }) === "Atrasada").length,
+  };
   const filteredTasks = useMemo(() => filterTasks(
-    tasks,
-    isTeacher ? selectedClass : "3º ano · Turma A",
+    isTeacher ? teacherTaskViews : studentTasks,
+    isTeacher ? selectedClass : studentClassName,
     query,
     taskStatusFilter,
-  ), [tasks, query, taskStatusFilter, isTeacher, selectedClass]);
+  ), [tasks, teacherTaskViews, studentTasks, query, taskStatusFilter, isTeacher, selectedClass, studentClassName]);
+
+  function patchOperations(patch: Partial<SchoolOperationsData>) {
+    setOperations((current) => ({ ...current, ...patch }));
+    try {
+      writeSchoolDemoSection(localStorage, "operations", patch, { school: demoDefaults, operations: initialOperationsData });
+    } catch {
+      setSaved(false);
+    }
+  }
+
+  function updateStudentSubmission(task: Task, completed: boolean) {
+    if (!linkedStudent) {
+      setSaved(false);
+      return;
+    }
+    const classId = linkedStudent.classId ??
+      operations.classes.find((schoolClass) => schoolClass.name === linkedStudent.className)?.id;
+    if (!classId || !linkedStudent.className) {
+      setSaved(false);
+      return;
+    }
+    const date = getDateInputValue(0);
+    const submission = upsertTaskSubmission(operations.taskSubmissions, {
+      id: Date.now(),
+      taskId: task.id,
+      studentId: linkedStudent.id,
+      classId,
+      className: linkedStudent.className,
+      status: completed ? (task.due && task.due < date ? "Atrasada" : "Entregue") : "Pendente",
+      submittedAt: completed ? date : "",
+      feedback: "",
+    });
+    patchOperations({ taskSubmissions: submission });
+  }
 
   function addNotice(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -160,13 +234,22 @@ export default function PortalDemo({ role }: { role: Role }) {
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!taskTitle.trim() || !taskDue) return;
+    const schoolClass = operations.classes.find((item) => item.name === selectedClass && item.status === "Ativa");
+    const subject = operations.subjects.find((item) => item.name === taskSubject && item.status !== "Inativa");
+    if (!schoolClass || !subject) {
+      setSaved(false);
+      return;
+    }
     if (editingTaskId !== null) {
       setTasks(current => current.map(item => item.id === editingTaskId
-        ? { ...item, title: taskTitle.trim(), subject: taskSubject, due: taskDue, className: selectedClass }
+        ? { ...item, title: taskTitle.trim(), subject: subject.name, subjectId: subject.id, due: taskDue, classId: schoolClass.id, className: schoolClass.name, done: false }
         : item));
       setEditingTaskId(null);
     } else {
-      setTasks(current => [{ id: Date.now(), title: taskTitle.trim(), subject: taskSubject, due: taskDue, done: false, className: selectedClass }, ...current]);
+      setTasks(current => [{
+        id: Date.now(), title: taskTitle.trim(), subject: subject.name, subjectId: subject.id,
+        due: taskDue, done: false, classId: schoolClass.id, className: schoolClass.name,
+      }, ...current]);
     }
     setTaskTitle(""); setTaskDue(getDateInputValue(7)); setTab("atividades");
   }
@@ -186,13 +269,22 @@ export default function PortalDemo({ role }: { role: Role }) {
   function addMaterial(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!materialTitle.trim() || !materialDescription.trim()) return;
+    const schoolClass = operations.classes.find((item) => item.name === selectedClass && item.status === "Ativa");
+    const subject = operations.subjects.find((item) => item.name === materialSubject && item.status !== "Inativa");
+    if (!schoolClass || !subject) {
+      setSaved(false);
+      return;
+    }
     if (editingMaterialId !== null) {
       setMaterials(current => current.map(item => item.id === editingMaterialId
-        ? { ...item, title: materialTitle.trim(), subject: materialSubject, description: materialDescription.trim(), className: selectedClass }
+        ? { ...item, title: materialTitle.trim(), subject: subject.name, subjectId: subject.id, description: materialDescription.trim(), classId: schoolClass.id, className: schoolClass.name }
         : item));
       setEditingMaterialId(null);
     } else {
-      setMaterials(current => [{ id: Date.now(), title: materialTitle.trim(), subject: materialSubject, description: materialDescription.trim(), className: selectedClass }, ...current]);
+      setMaterials(current => [{
+        id: Date.now(), title: materialTitle.trim(), subject: subject.name, subjectId: subject.id,
+        description: materialDescription.trim(), classId: schoolClass.id, className: schoolClass.name,
+      }, ...current]);
     }
     setMaterialTitle(""); setMaterialDescription(""); setTab("materiais");
   }
@@ -267,6 +359,7 @@ export default function PortalDemo({ role }: { role: Role }) {
     setTasks(initialTasks);
     setMaterials(initialMaterials);
     setEvents(initialEvents);
+    patchOperations({ taskSubmissions: [] });
     setEditingNoticeId(null);
     setEditingTaskId(null);
     setEditingMaterialId(null);
@@ -289,15 +382,15 @@ export default function PortalDemo({ role }: { role: Role }) {
     setTaskStatusFilter("todos");
     setSelectedMaterial(null);
     try {
-      localStorage.removeItem("pincelmagico-portal-demo-v1");
+      writeSchoolDemoSection(localStorage, "school", { notices: initialNotices, tasks: initialTasks, materials: initialMaterials, events: initialEvents }, { school: demoDefaults, operations: initialOperationsData });
     } catch {
       setSaved(false);
     }
   }
 
   const tabs = isTeacher
-    ? [["inicio", "Visão geral"], ["turmas", "Minhas turmas"], ["acompanhamento", "Acompanhamento"], ["atividades", "Atividades"], ["comunicados", "Comunicados"], ["agenda", "Agenda escolar"], ["materiais", "Materiais"], ["publicar", "Publicar conteúdo"]]
-    : [["inicio", "Início"], ["atividades", "Minhas atividades"], ["comunicados", "Comunicados"], ["calendario", "Calendário"], ["materiais", "Materiais"]];
+    ? [["inicio", "Visão geral"], ["turmas", "Minhas turmas"], ["acompanhamento", "Acompanhamento"], ["frequencia", "Frequência"], ["atividades", "Atividades"], ["avaliacoes", "Avaliações e notas"], ["comunicados", "Comunicados"], ["agenda", "Agenda escolar"], ["materiais", "Materiais"], ["publicar", "Publicar conteúdo"]]
+    : [["inicio", "Início"], ["frequencia", "Frequência"], ["atividades", "Minhas atividades"], ["boletim", "Boletim"], ["comunicados", "Comunicados"], ["calendario", "Calendário"], ["materiais", "Materiais"]];
   const title = isTeacher ? "Portal do Docente" : "Portal do Aluno";
 
   return (
@@ -310,7 +403,7 @@ export default function PortalDemo({ role }: { role: Role }) {
       </header>
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
-          <div className={styles.profile}><div className={styles.avatar}>{isTeacher ? "MP" : "AS"}</div><div><b>{isTeacher ? "Mariana Professora" : "Ana Souza"}</b><small>{isTeacher ? "Docente demonstrativa" : "Aluna demonstrativa · 3º ano"}</small></div></div>
+          <div className={styles.profile}><div className={styles.avatar}>{isTeacher ? "MP" : "AS"}</div><div><b>{isTeacher ? "Marina Costa" : linkedStudent?.name ?? "Estudante de demonstração"}</b><small>{isTeacher ? "Docente demonstrativa" : "Estudante demonstrativo · " + studentClassName}</small></div></div>
           <nav aria-label="Menu do portal">{tabs.map(([id, label]) => <button key={id} type="button" aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""} onClick={() => setTab(id)}>{label}</button>)}</nav>
           <div className={styles.sideNote}>Prévia navegável<br/>Dados locais neste navegador</div>
         </aside>
@@ -320,28 +413,32 @@ export default function PortalDemo({ role }: { role: Role }) {
 
           {tab === "inicio" && <>
             <div className={styles.stats}>
-              {(isTeacher ? [["3","Turmas de exemplo"],[tasks.length.toString(),"Atividades"],[notices.length.toString(),"Comunicados"]] : [[studentTasks.filter(t=>!t.done).length.toString(),"Atividades pendentes"],[studentTasks.filter(t=>t.done).length.toString(),"Concluídas"],[studentNotices.length.toString(),"Comunicados"]]).map(([n,l])=><article className={styles.stat} key={l}><b>{n}</b><span>{l}</span></article>)}
+              {(isTeacher ? [[teacherClasses.length.toString(),"Turmas atribuídas"],[tasks.length.toString(),"Atividades"],[notices.length.toString(),"Comunicados"]] : [[studentTasks.filter(t=>!t.done).length.toString(),"Atividades pendentes"],[studentTasks.filter(t=>t.done).length.toString(),"Concluídas"],[studentNotices.length.toString(),"Comunicados"]]).map(([n,l])=><article className={styles.stat} key={l}><b>{n}</b><span>{l}</span></article>)}
             </div>
             <div className={styles.columns}><article className={styles.card}><div className={styles.cardHead}><h2>Comunicados recentes</h2><button onClick={()=>setTab("comunicados")}>Ver todos</button></div>{(isTeacher ? notices : studentNotices).slice(0,3).map(n=><div className={styles.listItem} key={n.id}><span className={styles.bullet}>✦</span><div><b>{n.title}</b><p>{n.body}</p><small>{n.date}{isTeacher ? " · " + n.audience : ""}</small></div></div>)}</article><article className={styles.card}><div className={styles.cardHead}><h2>{isTeacher ? "Atalhos do docente" : "Atividades e prazos"}</h2></div>{isTeacher ? <><button className={styles.action} onClick={()=>setTab("publicar")}>＋ Publicar comunicado ou atividade</button><button className={styles.action} onClick={()=>setTab("turmas")}>▦ Consultar minhas turmas</button></> : upcomingStudentTasks.length > 0 ? upcomingStudentTasks.map(t=><div className={styles.miniTask} key={t.id}><b>{t.title}</b><small>{t.subject} · {formatDue(t.due)} · {getTaskDueStatus(t)}</small></div>) : <p className={styles.empty}>Nenhuma atividade pendente no momento.</p>}</article></div>
           </>}
 
-          {tab === "turmas" && isTeacher && <article className={styles.card}><h2>Minhas turmas</h2><p className={styles.muted}>Turmas e estudantes fictícios, usados somente para demonstrar a organização da área docente.</p><div className={styles.classGrid}>{["3º ano · Turma A","4º ano · Turma A","5º ano · Turma B"].map((c,i)=><div className={styles.classCard} key={c}><span>0{i+1}</span><b>{c}</b><small>{[18,21,16][i]} estudantes demonstrativos</small><button onClick={()=>{setSelectedClass(c);setTab("atividades")}}>Ver atividades →</button><button onClick={()=>{setSelectedClass(c);setTab("acompanhamento")}}>Acompanhar estudantes →</button></div>)}</div></article>}
+          {tab === "turmas" && isTeacher && <article className={styles.card}><h2>Minhas turmas</h2><p className={styles.muted}>Turmas e estudantes fictícios, usados somente para demonstrar a organização da área docente.</p><div className={styles.classGrid}>{teacherClasses.map((schoolClass,i)=><div className={styles.classCard} key={schoolClass.id}><span>{String(i+1).padStart(2,"0")}</span><b>{schoolClass.name}</b><small>{operations.students.filter((student)=>student.classId===schoolClass.id || (!student.classId&&student.className===schoolClass.name)).length} estudantes demonstrativos</small><button onClick={()=>{setSelectedClass(schoolClass.name);setTab("atividades")}}>Ver atividades →</button><button onClick={()=>{setSelectedClass(schoolClass.name);setTab("acompanhamento")}}>Acompanhar estudantes →</button></div>)}{teacherClasses.length===0&&<p className={styles.empty}>Nenhuma turma ativa foi atribuída a este perfil docente.</p>}</div></article>}
 
-          {tab === "atividades" && <article className={styles.card}><div className={styles.cardHead}><div><h2>{isTeacher ? `Atividades · ${selectedClass}` : "Minhas atividades"}</h2><p className={styles.muted}>{isTeacher ? `${filteredTasks.filter(t=>getTaskDueStatus(t)==="Pendente").length} pendentes · ${filteredTasks.filter(t=>getTaskDueStatus(t)==="Atrasada").length} atrasadas · ${filteredTasks.filter(t=>getTaskDueStatus(t)==="Concluída").length} concluídas nesta turma demonstrativa` : "Consulte os prazos e atualize o andamento das suas atividades."}</p></div><div className={styles.activityFilters}><input aria-label="Buscar atividade" placeholder="Buscar atividade..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filtrar atividades por situação" value={taskStatusFilter} onChange={e=>{const value=e.target.value;if(value==="todos"||value==="pendentes"||value==="atrasadas"||value==="concluidas")setTaskStatusFilter(value);}}><option value="todos">Todas as situações</option><option value="pendentes">Pendentes</option><option value="atrasadas">Atrasadas</option><option value="concluidas">Concluídas</option></select>{isTeacher&&<select aria-label="Selecionar turma de atividades" value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}><option>3º ano · Turma A</option><option>4º ano · Turma A</option><option>5º ano · Turma B</option></select>}</div></div>{filteredTasks.map(t=><div className={styles.taskRow} key={t.id}><div><b>{t.title}</b><small>{t.subject} · Prazo: {formatDue(t.due)}</small></div><span className={getTaskDueStatus(t)==="Concluída"?styles.done:getTaskDueStatus(t)==="Atrasada"?styles.overdue:styles.pending}>{getTaskDueStatus(t)}</span>{!isTeacher && <button aria-label={`${t.done?"Reabrir":"Marcar como feita"}: ${t.title}`} onClick={()=>setTasks(current=>toggleTaskCompletion(current,t.id))}>{t.done?"Reabrir":"Marcar como feita"}</button>}{isTeacher && <><button type="button" aria-label={`Editar atividade: ${t.title}`} onClick={()=>editTask(t)}>Editar</button><button aria-label={`Remover atividade: ${t.title}`} onClick={()=>{if(!window.confirm(`Excluir a atividade "${t.title}"?`))return;setTasks(current=>current.filter(x=>x.id!==t.id));if(editingTaskId===t.id)cancelTaskEdit();}}>Remover atividade</button></>}</div>)}{filteredTasks.length===0&&<p className={styles.empty}>Nenhuma atividade encontrada.</p>}</article>}
+          {tab === "atividades" && <article className={styles.card}><div className={styles.cardHead}><div><h2>{isTeacher ? `Atividades · ${selectedClass}` : "Minhas atividades"}</h2><p className={styles.muted}>{isTeacher ? `${filteredTasks.filter(t=>getTaskDueStatus(t)==="Pendente").length} pendentes · ${filteredTasks.filter(t=>getTaskDueStatus(t)==="Atrasada").length} atrasadas · ${filteredTasks.filter(t=>getTaskDueStatus(t)==="Concluída").length} concluídas nesta turma demonstrativa` : "Consulte os prazos e atualize o andamento das suas atividades."}</p></div><div className={styles.activityFilters}><input aria-label="Buscar atividade" placeholder="Buscar atividade..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filtrar atividades por situação" value={taskStatusFilter} onChange={e=>{const value=e.target.value;if(value==="todos"||value==="pendentes"||value==="atrasadas"||value==="concluidas")setTaskStatusFilter(value);}}><option value="todos">Todas as situações</option><option value="pendentes">Pendentes</option><option value="atrasadas">Atrasadas</option>{!isTeacher&&<option value="concluidas">Concluídas</option>}</select>{isTeacher&&<select aria-label="Selecionar turma de atividades" value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}>{teacherClasses.map((schoolClass)=><option key={schoolClass.id}>{schoolClass.name}</option>)}</select>}</div></div>{filteredTasks.map(t=><div className={styles.taskRow} key={t.id}><div><b>{t.title}</b><small>{t.subject} · Prazo: {formatDue(t.due)}</small></div><span className={getTaskDueStatus(t)==="Concluída"?styles.done:getTaskDueStatus(t)==="Atrasada"?styles.overdue:styles.pending}>{getTaskDueStatus(t)}</span>{!isTeacher && <button aria-label={`${t.done?"Reabrir":"Marcar como feita"}: ${t.title}`} onClick={()=>updateStudentSubmission(t,!t.done)}>{t.done?"Reabrir":"Marcar como feita"}</button>}{isTeacher && <><button type="button" aria-label={`Editar atividade: ${t.title}`} onClick={()=>editTask(t)}>Editar</button><button aria-label={`Remover atividade: ${t.title}`} onClick={()=>{if(!window.confirm(`Excluir a atividade "${t.title}"?`))return;setTasks(current=>current.filter(x=>x.id!==t.id));patchOperations({taskSubmissions:operations.taskSubmissions.filter(submission=>submission.taskId!==t.id)});if(editingTaskId===t.id)cancelTaskEdit();}}>Remover atividade</button></>}</div>)}{filteredTasks.length===0&&<p className={styles.empty}>Nenhuma atividade encontrada.</p>}</article>}
 
-          {tab === "acompanhamento" && isTeacher && <article className={styles.card}><div className={styles.cardHead}><div><h2>Acompanhamento da turma</h2><p className={styles.muted}>Indicadores e estudantes fictícios para demonstrar uma possível visão pedagógica.</p></div><select aria-label="Selecionar turma para acompanhamento" value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}><option>3º ano · Turma A</option><option>4º ano · Turma A</option><option>5º ano · Turma B</option></select></div><button type="button" className={styles.action} onClick={exportClassTasks} disabled={selectedClassSummary.total===0} aria-label={`Exportar relatório de atividades de ${selectedClass}`}>Baixar relatório de atividades (CSV)</button><div className={styles.progressSummary}><div><b>{selectedClass==="3º ano · Turma A"?"18":selectedClass==="4º ano · Turma A"?"21":"16"}</b><span>Estudantes demonstrativos</span></div><div><b>{selectedClassSummary.completionRate}%</b><span>Atividades concluídas</span></div><div><b>{selectedClassSummary.overdue}</b><span>Atividades atrasadas</span></div></div><h3 className={styles.subheading}>Estudantes — acompanhamento demonstrativo</h3>{selectedClass==="3º ano · Turma A"?<div className={styles.studentRow}><div><b>Ana Souza</b><small>Perfil demonstrativo conectado ao Portal do Aluno</small></div><div className={styles.progressTrack}><span style={{width:(studentTasks.length?Math.round(studentTasks.filter(t=>t.done).length/studentTasks.length*100):0)+"%"}}/></div><strong>{studentTasks.length?Math.round(studentTasks.filter(t=>t.done).length/studentTasks.length*100):0}%</strong><span className={studentTasks.length>0&&studentTasks.every(t=>t.done)?styles.done:styles.progressStatus}>{studentTasks.length>0&&studentTasks.every(t=>t.done)?"Em dia":"Em andamento"}</span></div>:<p className={styles.muted}>Os estudantes desta turma são apenas exemplos estáticos. O acompanhamento individual conectado será demonstrado pela turma 3º ano · Turma A.</p>}<p className={styles.muted}>O progresso de Ana Souza é calculado a partir das atividades desta turma marcadas como concluídas no Portal do Aluno. Todos os dados são fictícios.</p></article>}
+          {tab === "acompanhamento" && isTeacher && <article className={styles.card}><div className={styles.cardHead}><div><h2>Acompanhamento da turma</h2><p className={styles.muted}>Indicadores e estudantes fictícios para demonstrar uma possível visão pedagógica.</p></div><select aria-label="Selecionar turma para acompanhamento" value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}>{teacherClasses.map((schoolClass)=><option key={schoolClass.id}>{schoolClass.name}</option>)}</select></div><button type="button" className={styles.action} onClick={exportClassTasks} disabled={selectedClassSummary.total===0} aria-label={`Exportar relatório de atividades de ${selectedClass}`}>Baixar relatório de atividades (CSV)</button><div className={styles.progressSummary}><div><b>{selectedClassStudents.length}</b><span>Estudantes vinculados</span></div><div><b>{selectedClassSummary.completionRate}%</b><span>Atividades concluídas</span></div><div><b>{selectedClassSummary.overdue}</b><span>Atividades atrasadas</span></div></div><h3 className={styles.subheading}>Entregas por estudante</h3>{selectedClassProgress.map(({student,completed,total,percentage})=><div className={styles.studentRow} key={student.id}><div><b>{student.name}</b><small>{completed} de {total} atividade(s) entregues</small></div><div className={styles.progressTrack}><span style={{width:percentage+"%"}}/></div><strong>{percentage}%</strong><span className={total>0&&completed===total?styles.done:styles.progressStatus}>{total>0&&completed===total?"Em dia":completed>0?"Em andamento":"Sem entregas"}</span></div>)}{selectedClassProgress.length===0&&<p className={styles.muted}>Nenhum estudante ativo vinculado a esta turma.</p>}<p className={styles.muted}>As entregas são registradas individualmente por estudante e atividade. Os dados deste ambiente continuam fictícios.</p></article>}
 
           {tab === "comunicados" && <article className={styles.card}><h2>Comunicados</h2>{(isTeacher ? notices : studentNotices).map(n=><div className={styles.notice} key={n.id}><div><b>{n.title}</b><small>{n.date}{isTeacher ? " · " + n.audience : ""}</small></div><p>{n.body}</p>{isTeacher && <><button type="button" aria-label={`Editar comunicado: ${n.title}`} onClick={()=>editNotice(n)}>Editar</button><button type="button" aria-label={`Remover comunicado: ${n.title}`} onClick={()=>{if(!window.confirm(`Excluir o comunicado "${n.title}"?`))return;setNotices(current=>current.filter(item=>item.id!==n.id));if(editingNoticeId===n.id)cancelNoticeEdit();}}>Remover comunicado</button></>}</div>)}{(isTeacher ? notices : studentNotices).length===0&&<p className={styles.empty}>{isTeacher ? "Nenhum comunicado publicado." : "Nenhum comunicado destinado a esta turma."}</p>}</article>}
 
           {tab === "agenda" && isTeacher && <article className={styles.card}><div className={styles.cardHead}><div><h2>Agenda escolar</h2><p className={styles.muted}>Eventos publicados para as turmas aparecem no calendário dos alunos.</p></div><button onClick={()=>setTab("publicar")}>＋ Novo evento</button></div>{events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(item=><div className={styles.notice} key={item.id}><div><b>{item.title}</b><small>{new Date(item.date+"T12:00:00").toLocaleDateString("pt-BR")} · {item.time} · {item.audience}</small></div><p>{item.description}</p><button type="button" aria-label={`Editar evento: ${item.title}`} onClick={()=>editEvent(item)}>Editar</button><button aria-label={`Remover evento: ${item.title}`} onClick={()=>{if(!window.confirm(`Excluir o evento "${item.title}"?`))return;setEvents(current=>current.filter(e=>e.id!==item.id));if(editingEventId===item.id)cancelEventEdit();}}>Remover evento</button></div>)}{events.length===0&&<p className={styles.empty}>Nenhum evento publicado.</p>}</article>}
 
-          {tab === "publicar" && isTeacher && <div className={styles.columns}><form className={styles.card} onSubmit={addNotice}><h2>{editingNoticeId !== null ? "Editar comunicado" : "Novo comunicado"}</h2><label>Título<input value={noticeTitle} onChange={e=>setNoticeTitle(e.target.value)} placeholder="Ex.: Reunião de responsáveis" required/></label><label>Mensagem<textarea value={noticeBody} onChange={e=>setNoticeBody(e.target.value)} placeholder="Escreva o comunicado demonstrativo..." required/></label><label>Público<select value={noticeAudience} onChange={e=>setNoticeAudience(e.target.value)}><option>3º ano · Turma A</option><option>4º ano · Turma A</option><option>5º ano · Turma B</option><option>Todas as turmas</option></select></label>{editingNoticeId !== null && <button type="button" onClick={cancelNoticeEdit}>Cancelar edição</button>}<button className={styles.primary} type="submit">{editingNoticeId !== null ? "Salvar comunicado" : "Publicar comunicado"}</button></form><form className={styles.card} onSubmit={addTask}><h2>{editingTaskId !== null ? "Editar atividade" : "Nova atividade"}</h2><label>Nome da atividade<input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="Ex.: Leitura da semana" required/></label><label>Prazo de entrega<input type="date" value={taskDue} onChange={e=>setTaskDue(e.target.value)} required/></label><label>Turma<select value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}><option>3º ano · Turma A</option><option>4º ano · Turma A</option><option>5º ano · Turma B</option></select></label><label>Componente<select value={taskSubject} onChange={e=>setTaskSubject(e.target.value)}><option>Língua Portuguesa</option><option>Matemática</option><option>Ciências</option><option>História</option><option>Geografia</option></select></label>{editingTaskId !== null && <button type="button" onClick={cancelTaskEdit}>Cancelar edição</button>}<button className={styles.primary} type="submit">{editingTaskId !== null ? "Salvar atividade" : "Criar atividade"}</button></form><form className={styles.card} onSubmit={addEvent}><h2>{editingEventId !== null ? "Editar evento na agenda" : "Novo evento na agenda"}</h2><label>Nome do evento<input value={eventTitle} onChange={e=>setEventTitle(e.target.value)} placeholder="Ex.: Reunião de responsáveis" required/></label><label>Data<input type="date" value={eventDate} onChange={e=>setEventDate(e.target.value)} required/></label><label>Horário<input type="time" value={eventTime} onChange={e=>setEventTime(e.target.value)} required/></label><label>Público<select value={eventAudience} onChange={e=>setEventAudience(e.target.value)}><option>3º ano · Turma A</option><option>4º ano · Turma A</option><option>5º ano · Turma B</option><option>Todas as turmas</option></select></label><label>Descrição<textarea value={eventDescription} onChange={e=>setEventDescription(e.target.value)} placeholder="Orientações sobre o evento..." required/></label>{editingEventId !== null && <button type="button" onClick={cancelEventEdit}>Cancelar edição</button>}<button className={styles.primary} type="submit">{editingEventId !== null ? "Salvar evento" : "Publicar evento"}</button></form></div>}
+          {tab === "publicar" && isTeacher && <div className={styles.columns}><form className={styles.card} onSubmit={addNotice}><h2>{editingNoticeId !== null ? "Editar comunicado" : "Novo comunicado"}</h2><label>Título<input value={noticeTitle} onChange={e=>setNoticeTitle(e.target.value)} placeholder="Ex.: Reunião de responsáveis" required/></label><label>Mensagem<textarea value={noticeBody} onChange={e=>setNoticeBody(e.target.value)} placeholder="Escreva o comunicado demonstrativo..." required/></label><label>Público<select value={noticeAudience} onChange={e=>setNoticeAudience(e.target.value)}>{teacherClasses.map((schoolClass)=><option key={schoolClass.id}>{schoolClass.name}</option>)}<option>Todas as turmas</option></select></label>{editingNoticeId !== null && <button type="button" onClick={cancelNoticeEdit}>Cancelar edição</button>}<button className={styles.primary} type="submit">{editingNoticeId !== null ? "Salvar comunicado" : "Publicar comunicado"}</button></form><form className={styles.card} onSubmit={addTask}><h2>{editingTaskId !== null ? "Editar atividade" : "Nova atividade"}</h2><label>Nome da atividade<input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="Ex.: Leitura da semana" required/></label><label>Prazo de entrega<input type="date" value={taskDue} onChange={e=>setTaskDue(e.target.value)} required/></label><label>Turma<select value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}>{teacherClasses.map((schoolClass)=><option key={schoolClass.id}>{schoolClass.name}</option>)}</select></label><label>Componente<select value={taskSubject} onChange={e=>setTaskSubject(e.target.value)}>{operations.subjects.filter(subject=>subject.status!=="Inativa").map(subject=><option key={subject.id}>{subject.name}</option>)}</select></label>{editingTaskId !== null && <button type="button" onClick={cancelTaskEdit}>Cancelar edição</button>}<button className={styles.primary} type="submit">{editingTaskId !== null ? "Salvar atividade" : "Criar atividade"}</button></form><form className={styles.card} onSubmit={addEvent}><h2>{editingEventId !== null ? "Editar evento na agenda" : "Novo evento na agenda"}</h2><label>Nome do evento<input value={eventTitle} onChange={e=>setEventTitle(e.target.value)} placeholder="Ex.: Reunião de responsáveis" required/></label><label>Data<input type="date" value={eventDate} onChange={e=>setEventDate(e.target.value)} required/></label><label>Horário<input type="time" value={eventTime} onChange={e=>setEventTime(e.target.value)} required/></label><label>Público<select value={eventAudience} onChange={e=>setEventAudience(e.target.value)}>{teacherClasses.map((schoolClass)=><option key={schoolClass.id}>{schoolClass.name}</option>)}<option>Todas as turmas</option></select></label><label>Descrição<textarea value={eventDescription} onChange={e=>setEventDescription(e.target.value)} placeholder="Orientações sobre o evento..." required/></label>{editingEventId !== null && <button type="button" onClick={cancelEventEdit}>Cancelar edição</button>}<button className={styles.primary} type="submit">{editingEventId !== null ? "Salvar evento" : "Publicar evento"}</button></form></div>}
 
           {tab === "calendario" && !isTeacher && <article className={styles.card}><h2>Calendário da turma</h2><div className={styles.calendar}>{[...tasks.filter(t=>t.className==="3º ano · Turma A" && /^\d{4}-\d{2}-\d{2}$/.test(t.due)).map(t=>({id:"t"+t.id,date:t.due,title:t.title,detail:t.subject+" · Prazo de entrega"})),...events.filter(e=>e.audience==="3º ano · Turma A"||e.audience==="Todas as turmas").map(e=>({id:"e"+e.id,date:e.date,title:e.title,detail:e.time+" · "+e.description}))].sort((a,b)=>a.date.localeCompare(b.date)).map(item=><div key={item.id}><time dateTime={item.date}><b>{new Date(item.date+"T12:00:00").getDate().toString().padStart(2,"0")}</b><small>{new Intl.DateTimeFormat("pt-BR",{month:"short",year:"numeric"}).format(new Date(item.date+"T12:00:00"))}</small></time><span>{item.title}<small>{item.detail}</small></span></div>)}</div>{tasks.filter(t=>t.className==="3º ano · Turma A"&&/^\d{4}-\d{2}-\d{2}$/.test(t.due)).length+events.filter(e=>e.audience==="3º ano · Turma A"||e.audience==="Todas as turmas").length===0&&<p className={styles.empty}>Ainda não há datas cadastradas para esta turma.</p>}<p className={styles.muted}>O calendário reúne prazos de atividades e eventos publicados pelo docente.</p></article>}
 
-          {tab === "materiais" && isTeacher && <div className={styles.columns}><article className={styles.card}><div className={styles.cardHead}><div><h2>Materiais publicados</h2><p className={styles.muted}>Conteúdos compartilhados com o Portal do Aluno.</p></div></div>{materials.filter(m=>m.className===selectedClass).map(m=><div className={styles.notice} key={m.id}><div><b>{m.title}</b><small>{m.subject} · {m.className}</small></div><p>{m.description}</p><button type="button" aria-label={`Editar material: ${m.title}`} onClick={()=>editMaterial(m)}>Editar</button><button aria-label={`Remover material: ${m.title}`} onClick={()=>{if(!window.confirm(`Excluir o material "${m.title}"?`))return;setMaterials(current=>current.filter(x=>x.id!==m.id));if(editingMaterialId===m.id)cancelMaterialEdit();}}>Remover material</button></div>)}{materials.filter(m=>m.className===selectedClass).length===0&&<p className={styles.empty}>Nenhum material publicado para esta turma.</p>}</article><form className={styles.card} onSubmit={addMaterial}><h2>{editingMaterialId !== null ? "Editar material de estudo" : "Novo material de estudo"}</h2><label>Título<input value={materialTitle} onChange={e=>setMaterialTitle(e.target.value)} placeholder="Ex.: Atividade de leitura" required/></label><label>Turma<select value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}><option>3º ano · Turma A</option><option>4º ano · Turma A</option><option>5º ano · Turma B</option></select></label><label>Componente<select value={materialSubject} onChange={e=>setMaterialSubject(e.target.value)}><option>Língua Portuguesa</option><option>Matemática</option><option>Ciências</option><option>História</option><option>Geografia</option></select></label><label>Orientação e conteúdo<textarea value={materialDescription} onChange={e=>setMaterialDescription(e.target.value)} placeholder="Descreva o material para os alunos..." required/></label>{editingMaterialId !== null && <button type="button" onClick={cancelMaterialEdit}>Cancelar edição</button>}<button className={styles.primary} type="submit">{editingMaterialId !== null ? "Salvar material" : "Publicar material"}</button></form></div>}
+          {tab === "materiais" && isTeacher && <div className={styles.columns}><article className={styles.card}><div className={styles.cardHead}><div><h2>Materiais publicados</h2><p className={styles.muted}>Conteúdos compartilhados com o Portal do Aluno.</p></div></div>{materials.filter(m=>selectedClassId ? m.classId===selectedClassId || (!m.classId&&m.className===selectedClass) : m.className===selectedClass).map(m=><div className={styles.notice} key={m.id}><div><b>{m.title}</b><small>{m.subject} · {m.className}</small></div><p>{m.description}</p><button type="button" aria-label={`Editar material: ${m.title}`} onClick={()=>editMaterial(m)}>Editar</button><button aria-label={`Remover material: ${m.title}`} onClick={()=>{if(!window.confirm(`Excluir o material "${m.title}"?`))return;setMaterials(current=>current.filter(x=>x.id!==m.id));if(editingMaterialId===m.id)cancelMaterialEdit();}}>Remover material</button></div>)}{materials.filter(m=>selectedClassId ? m.classId===selectedClassId || (!m.classId&&m.className===selectedClass) : m.className===selectedClass).length===0&&<p className={styles.empty}>Nenhum material publicado para esta turma.</p>}</article><form className={styles.card} onSubmit={addMaterial}><h2>{editingMaterialId !== null ? "Editar material de estudo" : "Novo material de estudo"}</h2><label>Título<input value={materialTitle} onChange={e=>setMaterialTitle(e.target.value)} placeholder="Ex.: Atividade de leitura" required/></label><label>Turma<select value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}>{teacherClasses.map((schoolClass)=><option key={schoolClass.id}>{schoolClass.name}</option>)}</select></label><label>Componente<select value={materialSubject} onChange={e=>setMaterialSubject(e.target.value)}>{operations.subjects.filter(subject=>subject.status!=="Inativa").map(subject=><option key={subject.id}>{subject.name}</option>)}</select></label><label>Orientação e conteúdo<textarea value={materialDescription} onChange={e=>setMaterialDescription(e.target.value)} placeholder="Descreva o material para os alunos..." required/></label>{editingMaterialId !== null && <button type="button" onClick={cancelMaterialEdit}>Cancelar edição</button>}<button className={styles.primary} type="submit">{editingMaterialId !== null ? "Salvar material" : "Publicar material"}</button></form></div>}
 
-          {tab === "materiais" && !isTeacher && <article className={styles.card}><h2>Materiais de estudo</h2>{materials.filter(m=>m.className==="3º ano · Turma A").map(m=><div key={m.id}><div className={styles.material}><span>📘</span><div><b>{m.title}</b><small>{m.subject} · Publicado no portal demonstrativo</small></div><button aria-label={`${selectedMaterial===String(m.id)?"Fechar":"Abrir"} material: ${m.title}`} aria-expanded={selectedMaterial===String(m.id)} onClick={()=>setSelectedMaterial(selectedMaterial===String(m.id)?null:String(m.id))}>{selectedMaterial===String(m.id)?"Fechar":"Abrir material"}</button></div>{selectedMaterial===String(m.id)&&<div className={styles.materialPreview}><b>{m.title}</b><p>{m.description}</p><p>Conteúdo demonstrativo publicado pela área docente.</p></div>}</div>)}{materials.filter(m=>m.className==="3º ano · Turma A").length===0&&<p className={styles.empty}>Nenhum material publicado para esta turma demonstrativa.</p>}</article>}
+          {tab === "materiais" && !isTeacher && <article className={styles.card}><h2>Materiais de estudo</h2>{materials.filter(m=>linkedStudent?.classId ? m.classId===linkedStudent.classId || (!m.classId&&m.className===studentClassName) : m.className===studentClassName).map(m=><div key={m.id}><div className={styles.material}><span>📘</span><div><b>{m.title}</b><small>{m.subject} · Publicado no portal demonstrativo</small></div><button aria-label={`${selectedMaterial===String(m.id)?"Fechar":"Abrir"} material: ${m.title}`} aria-expanded={selectedMaterial===String(m.id)} onClick={()=>setSelectedMaterial(selectedMaterial===String(m.id)?null:String(m.id))}>{selectedMaterial===String(m.id)?"Fechar":"Abrir material"}</button></div>{selectedMaterial===String(m.id)&&<div className={styles.materialPreview}><b>{m.title}</b><p>{m.description}</p><p>Conteúdo demonstrativo publicado pela área docente.</p></div>}</div>)}{materials.filter(m=>linkedStudent?.classId ? m.classId===linkedStudent.classId || (!m.classId&&m.className===studentClassName) : m.className===studentClassName).length===0&&<p className={styles.empty}>Nenhum material publicado para esta turma demonstrativa.</p>}</article>}
+
+          {tab === "frequencia" && <SchoolAttendancePanel role={role} data={operations} onPatch={patchOperations} />}
+          {tab === "avaliacoes" && isTeacher && <SchoolAcademicFinancePanel module="avaliacoes" role={role} data={operations} onPatch={patchOperations} />}
+          {tab === "boletim" && !isTeacher && <SchoolAcademicFinancePanel module="boletim" role={role} data={operations} onPatch={patchOperations} />}
 
           <footer className={styles.footer}><span role="status" aria-live="polite">Protótipo funcional · alterações guardadas neste navegador: {saved ? "sim" : hydrated ? "não" : "carregando..."}</span><button onClick={resetDemo}>Restaurar dados de exemplo</button></footer>
         </section>

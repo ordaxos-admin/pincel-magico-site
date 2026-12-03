@@ -1,3 +1,4 @@
+import { SCHOOL_ROLES } from "./school-domain.ts";
 import type { PlatformRepositories, SchoolRole, SchoolMembershipRecord } from "./platform-model";
 import { canAdministerSchool, type SchoolAccessContext } from "./school-access.ts";
 
@@ -17,7 +18,7 @@ export async function inviteSchoolMember(deps: ServiceDependencies, actor: Trust
   const email = input.email.trim().toLowerCase();
   const displayName = input.displayName.trim();
   if (!allowed(actor, input.schoolSlug)) return { ok: false, code: "FORBIDDEN" };
-  if (!validEmail(email) || !validName(displayName) || !["school_admin", "teacher", "student", "guardian"].includes(input.role)) return { ok: false, code: "INVALID_INPUT" };
+  if (!validEmail(email) || !validName(displayName) || !SCHOOL_ROLES.includes(input.role)) return { ok: false, code: "INVALID_INPUT" };
   const school = await deps.repositories.schools.findBySlug(input.schoolSlug);
   if (!school) return { ok: false, code: "SCHOOL_NOT_FOUND" };
   const existingUser = await deps.repositories.users.findByEmail(email);

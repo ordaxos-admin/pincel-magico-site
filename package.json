@@ -7,17 +7,24 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/*.test.mjs",
+    "test:e2e:school-enrollment": "node scripts/e2e-school-enrollment.mjs",
+    "dev:demo": "node scripts/dev-school-demo.mjs",
+    "test:db": "node scripts/validate-school-migrations.mjs && node scripts/test-school-finance-rpc.mjs && node scripts/test-school-finance-overview-rpc.mjs && node scripts/test-school-finance-write-rpc.mjs && node scripts/test-school-bank-reconciliation-rpc.mjs && node scripts/test-school-payment-reversal-rpc.mjs && node scripts/test-school-finance-lifecycle-rpc.mjs && node scripts/test-school-finance-contract-terms-rpc.mjs && node scripts/test-school-enrollment-rpc.mjs && node scripts/test-school-academic-calendar-rpc.mjs && node scripts/test-school-student-lifecycle-rpc.mjs && node scripts/test-school-student-records-rpc.mjs && node scripts/test-school-attendance-workflow-rpc.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/node": "22.15.30",
     "@types/react": "19.1.6",
     "@types/react-dom": "19.1.6",
+    "supabase": "^3.5.0",
     "typescript": "5.8.3"
   }
 }
