@@ -30,11 +30,13 @@ export default function SchoolHome() {
       <header className="school-header">
         <div className="wrap nav">
           <a className="brand" href="#inicio" aria-label="Centro Educacional Pincel Mágico — início">
-            <img className="brand-mascot" src={asset("mascote.png")} alt="" width="360" height="360" />
-            <span className="brand-copy">
-              <span className="brand-name"><small>Centro Educacional</small><b>Pincel</b> Mágico</span>
-              <span className="brand-tag">Educando com amor,<br />respeito e criatividade!</span>
-            </span>
+            <img
+              className="brand-logo"
+              src={asset("logo-pincel-magico.webp")}
+              alt="Centro Educacional Pincel Mágico — Aprender hoje. Construir o amanhã."
+              width="240"
+              height="94"
+            />
           </a>
 
           <nav className="links" id="navlinks-desktop" aria-label="Navegação principal">
@@ -231,8 +233,15 @@ export default function SchoolHome() {
         <div className="footer-accent" aria-hidden="true" />
         <div className="wrap footer-grid">
           <div className="footer-brand">
-            <img className="footer-mascot" src={asset("mascote.png")} alt="" width="360" height="360" />
-            <span>Centro Educacional<br />Pincel Mágico<small>Educando com amor, respeito e criatividade!</small></span>
+            <img
+              className="footer-logo"
+              src={asset("logo-pincel-magico.webp")}
+              alt="Centro Educacional Pincel Mágico — Aprender hoje. Construir o amanhã."
+              width="240"
+              height="94"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="footer-col">Fale conosco<small><Icon name="chat" className="footer-icon" /> <a href="tel:+557132406239">(71) 3240-6239</a></small></div>
           <div className="footer-col">Endereço<small><Icon name="pin" className="footer-icon" /> Rua Antonino Casaes, 270<br />Chapada do Rio Vermelho, Salvador - BA</small></div>

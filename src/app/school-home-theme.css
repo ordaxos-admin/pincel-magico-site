@@ -270,3 +270,24 @@
   .school-home .footer-grid {grid-template-columns:1fr}
   .school-home .footer-brand,.school-home .footer-col:last-child {grid-column:auto}
 }
+
+/* Logo oficial em uma peça só: mantém símbolo, nome e slogan sem reconstrução tipográfica. */
+.school-home .nav {min-height:104px}
+.school-home .brand {min-width:0;flex:0 0 auto;gap:0}
+.school-home .brand-logo {display:block;width:clamp(190px,18vw,240px);height:auto;max-height:94px;object-fit:contain}
+.school-home .footer-brand {display:block;width:clamp(190px,20vw,240px);padding:8px;background:#fff;border-radius:14px}
+.school-home .footer-logo {display:block;width:100%;height:auto;object-fit:contain}
+@media(max-width:1120px) {
+  .school-home .nav {min-height:94px}
+  .school-home .brand-logo {width:205px;max-height:80px}
+}
+@media(max-width:760px) {
+  .school-home .nav {min-height:80px}
+  .school-home .brand-logo {width:clamp(170px,54vw,210px);max-height:77px}
+  .school-home .footer-brand {width:220px}
+}
+@media(max-width:420px) {
+  .school-home .nav {min-height:74px}
+  .school-home .brand-logo {width:172px;max-height:68px}
+  .school-home .footer-brand {width:210px}
+}
