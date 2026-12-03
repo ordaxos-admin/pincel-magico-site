@@ -1,11 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800;900&display=swap");
-:root {
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap");
+.school-home {
   --navy:#1E2A44; --blue:#C8102E; --sky:#FFF6F3; --yellow:#F5C518;
   --red:#C8102E; --ink:#1E2A44; --muted:#5A6274; --paper:#fff;
   --soft:#FFF8EC; --shadow:0 12px 32px #64101c14;
   --font-head:"Baloo 2","Segoe UI",system-ui,sans-serif;
-}
-.school-home {
   --brand-red:#C8102E; --brand-red-dark:#A00C24; --brand-burgundy:#7A0A1C;
   --brand-yellow:#F5C518; --brand-cream:#FFF8EC; --brand-soft:#FFF6F3;
   --brand-navy:#1E2A44; --brand-muted:#5A6274;
@@ -39,6 +37,7 @@
 .school-home .cta:hover,.school-home .nav-cta:hover {background:var(--brand-red-dark);color:#fff;transform:translateY(-1px);box-shadow:none}
 .school-home .btn-icon {width:17px;height:17px;object-fit:contain}
 .school-home .menu {display:none}
+.school-home .mobile-nav {display:none;position:relative}
 
 /* Recorte em V inspirado na gola da farda */
 .school-home .hero {min-height:535px;position:relative;isolation:isolate;overflow:hidden;background:var(--brand-red)}
@@ -198,9 +197,14 @@
   .school-home .menu {display:grid;place-items:center;padding:9px;border:0;border-radius:12px;background:var(--brand-soft);color:var(--brand-navy)}
   .school-home .menu img {width:24px;height:24px}
   .school-home .links {display:none}
-  .school-home .links.open {position:absolute;top:100%;left:0;right:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 22px 16px;border-top:1px solid #F1E6E1;background:#fff;box-shadow:0 12px 20px #64101C18}
-  .school-home .links.open a {padding:12px 4px;border-bottom:1px solid #F5ECE8;font-size:14px}
-  .school-home .links.open a:first-child {background:transparent;color:var(--brand-navy)}
+  .school-home .mobile-nav {display:block;position:relative}
+  .school-home .mobile-nav > summary.menu {display:grid;place-items:center;list-style:none;cursor:pointer;user-select:none}
+  .school-home .mobile-nav > summary.menu::-webkit-details-marker {display:none}
+  .school-home .mobile-nav > summary.menu::marker {content:""}
+  .school-home .mobile-links {position:absolute;top:calc(100% + 10px);right:0;z-index:50;display:none;width:min(300px,calc(100vw - 36px));flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 16px;border-top:1px solid #F1E6E1;border-radius:0 0 16px 16px;background:#fff;box-shadow:0 12px 20px #64101C18}
+  .school-home .mobile-nav[open] .mobile-links {display:flex}
+  .school-home .mobile-links a {padding:12px 4px;border-bottom:1px solid #F5ECE8;font-size:14px;color:var(--brand-navy);font-weight:800}
+  .school-home .mobile-links a:last-child {border-bottom:0}
   .school-home .hero,.school-home .hero .wrap {min-height:525px}
   .school-home .hero::before {background:linear-gradient(90deg,#A00C24F5 0%,#C8102EDB 48%,#C8102E66 100%),url("/assets/hero-fardamento.png") 58% center/cover no-repeat}
   .school-home .hero-copy {max-width:520px;padding:65px 0 110px}

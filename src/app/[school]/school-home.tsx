@@ -1,8 +1,4 @@
-"use client";
-
 import "../school-home-theme.css";
-
-import { useEffect, useRef, useState } from "react";
 
 const asset = (name: string) => `/assets/${name}`;
 const Icon = ({ name, className = "ui-icon" }: { name: string; className?: string }) => (
@@ -10,22 +6,6 @@ const Icon = ({ name, className = "ui-icon" }: { name: string; className?: strin
 );
 
 export default function SchoolHome() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && menuOpen) {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [menuOpen]);
-
-  const closeMenu = () => setMenuOpen(false);
-
   return (
     <div className="school-home">
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -49,7 +29,7 @@ export default function SchoolHome() {
 
       <header className="school-header">
         <div className="wrap nav">
-          <a className="brand" href="#inicio" onClick={closeMenu} aria-label="Centro Educacional Pincel Mágico — início">
+          <a className="brand" href="#inicio" aria-label="Centro Educacional Pincel Mágico — início">
             <img className="brand-mascot" src={asset("mascote.png")} alt="" width="360" height="360" />
             <span className="brand-copy">
               <span className="brand-name"><small>Centro Educacional</small><b>Pincel</b> Mágico</span>
@@ -57,27 +37,29 @@ export default function SchoolHome() {
             </span>
           </a>
 
-          <nav className={menuOpen ? "links open" : "links"} id="navlinks" aria-label="Navegação principal">
-            <a href="#escola" onClick={closeMenu}>A Escola</a>
-            <a href="#ensino" onClick={closeMenu}>Ensino</a>
-            <a href="#estrutura" onClick={closeMenu}>Estrutura</a>
-            <a href="#vida-escolar" onClick={closeMenu}>Vida escolar</a>
-            <a href="#portais" onClick={closeMenu}>Portais</a>
-            <a href="#contato" onClick={closeMenu}>Contato</a>
+          <nav className="links" id="navlinks-desktop" aria-label="Navegação principal">
+            <a href="#escola">A Escola</a>
+            <a href="#ensino">Ensino</a>
+            <a href="#estrutura">Estrutura</a>
+            <a href="#vida-escolar">Vida escolar</a>
+            <a href="#portais">Portais</a>
+            <a href="#contato">Contato</a>
           </nav>
 
           <a className="cta nav-cta" href="#contato">Fale com a escola</a>
-          <button
-            ref={menuButtonRef}
-            className="menu"
-            type="button"
-            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-            aria-controls="navlinks"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <Icon name="menu" className="btn-icon" />
-          </button>
+          <details className="mobile-nav">
+            <summary className="menu" aria-label="Abrir navegação móvel" aria-controls="mobile-navlinks">
+              <Icon name="menu" className="btn-icon" />
+            </summary>
+            <nav className="mobile-links" id="mobile-navlinks" aria-label="Navegação móvel">
+              <a href="#escola">A Escola</a>
+              <a href="#ensino">Ensino</a>
+              <a href="#estrutura">Estrutura</a>
+              <a href="#vida-escolar">Vida escolar</a>
+              <a href="#portais">Portais</a>
+              <a href="#contato">Contato</a>
+            </nav>
+          </details>
         </div>
       </header>
 
