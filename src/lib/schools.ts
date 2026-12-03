@@ -11,7 +11,7 @@ const schoolRegistry = new Map<string, SchoolTenant>([
     slug: "pincelmagico",
     name: "Centro Educacional Pincel M\u00e1gico",
     status: "pilot",
-    description: "Educa\u00e7\u00e3o Infantil e Ensino Fundamental com carinho, respeito e criatividade em Salvador, Bahia.",
+    description: "Educa\u00e7\u00e3o Infantil a partir do G2 e Ensino Fundamental do 1\u00ba ao 9\u00ba ano, em Chapada do Rio Vermelho, Salvador, Bahia.",
     locale: "pt-BR",
   })],
 ]);

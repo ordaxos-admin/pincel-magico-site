@@ -10,9 +10,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const school = getSchoolBySlug(slug);
   if (!school) return {};
 
+  const institutionalImage = {
+    url: "/assets/fachada-escola.png",
+    width: 1050,
+    height: 700,
+    alt: `Fachada do ${school.name}`,
+  };
+
   return {
     title: school.name,
     description: school.description,
+    openGraph: {
+      type: "website",
+      locale: "pt_BR",
+      siteName: school.name,
+      title: school.name,
+      description: school.description,
+      images: [institutionalImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: school.name,
+      description: school.description,
+      images: [institutionalImage.url],
+    },
   };
 }
 

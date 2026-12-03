@@ -67,9 +67,9 @@ export default function SchoolHome() {
         <section className="hero" id="inicio" aria-labelledby="hero-title">
           <div className="wrap hero-wrap">
             <div className="hero-copy">
-              <span className="hero-kicker">PRÉ-ESCOLA AO 9º ANO</span>
+              <span className="hero-kicker">EDUCAÇÃO INFANTIL A PARTIR DO G2 · 1º AO 9º ANO</span>
               <h1 id="hero-title">Educação que inspira, inclui e transforma.</h1>
-              <p>Uma jornada de descobertas com cuidado, respeito e criatividade, no coração do Rio Vermelho.</p>
+              <p>Uma jornada de descobertas com cuidado, respeito e criatividade, em Chapada do Rio Vermelho, Salvador.</p>
               <div className="hero-actions">
                 <a className="cta" href="#contato">Consultar vagas <Icon name="arrow" className="btn-icon" /></a>
                 <a className="contact-pill" href="tel:+557132406239"><Icon name="chat" className="btn-icon" /> Falar com a escola</a>
@@ -81,7 +81,7 @@ export default function SchoolHome() {
 
         <section className="highlights" aria-label="Destaques da escola">
           <div className="wrap highlight-grid">
-            <div className="highlight"><span className="highlight-icon"><Icon name="children" /></span><strong>Pré-escola</strong></div>
+            <div className="highlight"><span className="highlight-icon"><Icon name="children" /></span><strong>Educação Infantil <small>A partir do G2</small></strong></div>
             <div className="highlight"><span className="highlight-icon"><Icon name="books" /></span><strong>Ensino Fundamental <small>1º ao 9º ano</small></strong></div>
             <div className="highlight"><span className="highlight-icon"><Icon name="star" /></span><strong>8 salas climatizadas</strong></div>
             <div className="highlight"><span className="highlight-icon"><Icon name="book" /></span><strong>Sala de leitura</strong></div>
@@ -107,14 +107,14 @@ export default function SchoolHome() {
             <div className="about-copy">
               <span className="eyebrow">CONHEÇA A ESCOLA</span>
               <h2 id="about-title">Um lugar para crescer com carinho e criatividade</h2>
-              <p>Escola particular em Salvador, com Educação Infantil (pré-escola) e Ensino Fundamental, dos anos iniciais aos finais.</p>
-              <p>O Censo Escolar 2024 registra salas climatizadas, sala de leitura, laboratório de informática, quadra coberta e recursos de acessibilidade. As informações descrevem o cadastro daquele ano e devem ser confirmadas com a escola para a situação atual.</p>
+              <p>Escola particular em Chapada do Rio Vermelho, Salvador, com Educação Infantil a partir do G2 e Ensino Fundamental do 1º ao 9º ano.</p>
+              <p>No Censo Escolar 2024, a instituição declarou 8 salas em uso (todas climatizadas), 3 salas acessíveis, 5 computadores para estudantes, sala de leitura, laboratório de informática e quadra coberta. O registro descreve aquele ano e não confirma a disponibilidade atual.</p>
               <div className="school-stats">
                 <div><strong>8</strong><span>salas climatizadas</span></div>
                 <div><strong>3</strong><span>salas acessíveis</span></div>
-                <div><strong>1º–9º</strong><span>Ensino Fundamental</span></div>
+                <div><strong>5</strong><span>computadores para alunos</span></div><div><strong>1º–9º</strong><span>Ensino Fundamental</span></div>
               </div>
-              <p className="source-note">Indicadores educacionais conforme informação do Censo Escolar 2024.</p>
+              <p className="source-note">Fonte: Censo Escolar 2024 (Inep), reproduzido pelo <a href="https://escolaemdados.com.br/ba/salvador/centro-educacional-pincel-magico-29785626" target="_blank" rel="noopener noreferrer">Escola em Dados</a>. Cadastro histórico; confirme as informações atuais com a escola.</p>
             </div>
           </div>
         </section>
@@ -129,7 +129,7 @@ export default function SchoolHome() {
             <div className="learning-grid">
               <article className="learning-card">
                 <span className="learning-icon" aria-hidden="true">🎨</span>
-                <div><h3>Educação Infantil</h3><p>Pré-escola: descobertas, convivência, brincadeiras e desenvolvimento na infância.</p></div>
+                <div><h3>Educação Infantil</h3><p>A partir do G2: descobertas, convivência, brincadeiras e experiências que apoiam o desenvolvimento na infância.</p></div>
               </article>
               <article className="learning-card">
                 <span className="learning-icon" aria-hidden="true">📚</span>
@@ -152,8 +152,9 @@ export default function SchoolHome() {
               <figure><img src={asset("sala-leitura.png")} width="761" height="507" loading="lazy" decoding="async" alt="Imagem ilustrativa de uma sala de leitura; não é fotografia documental da escola" /><figcaption>Sala de leitura</figcaption></figure>
               <figure><img src={asset("quadra-coberta.png")} width="761" height="507" loading="lazy" decoding="async" alt="Imagem ilustrativa de uma quadra coberta; não é fotografia documental da escola" /><figcaption>Quadra coberta</figcaption></figure>
               <figure><img src={asset("laboratorio-informatica.png")} width="761" height="507" loading="lazy" decoding="async" alt="Imagem ilustrativa de um laboratório de informática; não é fotografia documental da escola" /><figcaption>Laboratório de informática</figcaption></figure>
+              <figure className="structure-pool"><div className="structure-pool-visual" role="img" aria-label="Ilustração gráfica de piscina">🏊</div><figcaption>Piscina</figcaption></figure>
             </div>
-            <p className="structure-note">As imagens dos ambientes internos são ilustrativas. A fotografia da fachada é da própria escola. O Censo Escolar 2024 também registra computadores para alunos e salas acessíveis; confirme a estrutura atualmente disponível com a direção.</p>
+            <p className="structure-note">As imagens dos ambientes internos e das atividades são ilustrativas. A fachada é fotografia da escola. A piscina integra a estrutura apresentada pela instituição; confirme com a direção as condições e os horários de uso. Os demais indicadores seguem o cadastro do Censo Escolar 2024.</p>
           </div>
         </section>
 
