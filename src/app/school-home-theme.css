@@ -1,0 +1,264 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800;900&display=swap");
+:root {
+  --navy:#1E2A44; --blue:#C8102E; --sky:#FFF6F3; --yellow:#F5C518;
+  --red:#C8102E; --ink:#1E2A44; --muted:#5A6274; --paper:#fff;
+  --soft:#FFF8EC; --shadow:0 12px 32px #64101c14;
+  --font-head:"Baloo 2","Segoe UI",system-ui,sans-serif;
+}
+.school-home {
+  --brand-red:#C8102E; --brand-red-dark:#A00C24; --brand-burgundy:#7A0A1C;
+  --brand-yellow:#F5C518; --brand-cream:#FFF8EC; --brand-soft:#FFF6F3;
+  --brand-navy:#1E2A44; --brand-muted:#5A6274;
+  color:var(--brand-navy); background:#fff; overflow:clip;
+  font-family:"Nunito Sans","Segoe UI",system-ui,sans-serif;
+}
+.school-home h1,.school-home h2,.school-home h3,.school-home .brand-name,.school-home .footer-brand {
+  font-family:"Baloo 2","Nunito Sans",sans-serif;
+}
+.school-home .topbar {background:var(--brand-red);color:#fff;font-size:12px}
+.school-home .topbar .wrap {min-height:40px;height:auto;padding-top:7px;padding-bottom:7px;gap:12px}
+.school-home .top-left,.school-home .top-right {gap:16px}
+.school-home .topbar img {width:15px;height:15px;object-fit:contain}
+.school-home .top-right a {color:#fff}
+.school-home .social {background:#fff;color:var(--brand-red);border-radius:50%;padding:4px}
+.school-home .social img {width:15px;height:15px}
+.school-home .school-header {position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #F1E6E1;box-shadow:0 4px 18px #64101C0A}
+.school-home .nav {min-height:88px;height:auto;gap:20px}
+.school-home .brand {min-width:228px;gap:11px}
+.school-home .brand-mascot {width:56px;height:68px;flex:0 0 56px;object-fit:contain;margin:0}
+.school-home .brand-copy {display:flex;flex-direction:column}
+.school-home .brand-name {color:var(--brand-navy);font-weight:800;font-size:27px;line-height:.98;letter-spacing:-.6px}
+.school-home .brand-name small {display:block;font:800 10px/1.2 "Nunito Sans",sans-serif;letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px}
+.school-home .brand-name b {color:var(--brand-red)}
+.school-home .brand-tag {color:var(--brand-navy);font:700 9px/1.2 "Nunito Sans",sans-serif;text-align:left;letter-spacing:0;margin-top:4px}
+.school-home .links {display:flex;align-items:center;gap:clamp(12px,1.55vw,24px);color:var(--brand-navy);font-size:13px;font-weight:800}
+.school-home .links a {color:var(--brand-navy);padding:10px 0;white-space:nowrap}
+.school-home .links a:first-child {background:transparent;color:var(--brand-navy);border-radius:0;padding:10px 0}
+.school-home .links a:hover {color:var(--brand-red)}
+.school-home .cta,.school-home .nav-cta {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:999px;background:var(--brand-red);color:#fff;padding:12px 21px;font:800 13px "Nunito Sans",sans-serif;box-shadow:none;transition:background .18s,transform .18s}
+.school-home .cta:hover,.school-home .nav-cta:hover {background:var(--brand-red-dark);color:#fff;transform:translateY(-1px);box-shadow:none}
+.school-home .btn-icon {width:17px;height:17px;object-fit:contain}
+.school-home .menu {display:none}
+
+/* Recorte em V inspirado na gola da farda */
+.school-home .hero {min-height:535px;position:relative;isolation:isolate;overflow:hidden;background:var(--brand-red)}
+.school-home .hero::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#A00C24 0%,#C8102EED 29%,#C8102EAD 47%,#C8102E08 76%),url("/assets/hero-fardamento.png") center 38%/cover no-repeat;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 58px),50% 100%,0 calc(100% - 58px));
+}
+.school-home .hero::after {
+  content:"";position:absolute;left:0;right:0;bottom:0;height:64px;z-index:1;pointer-events:none;
+  background:var(--brand-yellow);clip-path:polygon(0 0,50% 55px,100% 0,100% 9px,50% 64px,0 9px);
+}
+.school-home .hero-neckline {display:none}
+.school-home .hero .wrap {position:relative;z-index:2;min-height:535px;display:flex;align-items:center}
+.school-home .hero-copy {max-width:560px;color:#fff;padding:70px 0 118px}
+.school-home .hero-kicker {display:inline-flex;align-items:center;border-radius:999px;padding:7px 15px;background:var(--brand-yellow);color:var(--brand-navy);font:900 12px "Nunito Sans",sans-serif;letter-spacing:.7px}
+.school-home .hero h1 {max-width:560px;margin:18px 0 16px;color:#fff;font:800 clamp(42px,5vw,66px)/.99 "Baloo 2",sans-serif;letter-spacing:-.8px;text-shadow:0 2px 10px #65091A55}
+.school-home .hero p {max-width:470px;margin:0 0 28px;color:#FFF4F1;font-size:18px;line-height:1.5;font-weight:600}
+.school-home .hero-actions {display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.school-home .hero-actions .cta {background:var(--brand-yellow);color:var(--brand-navy);padding:14px 23px;font-size:15px}
+.school-home .hero-actions .cta:hover {background:#FFDA49;color:var(--brand-navy)}
+.school-home .contact-pill {min-height:46px;display:inline-flex;align-items:center;gap:8px;padding:11px 21px;border:2px solid #fff;border-radius:999px;color:#fff;font-weight:800;font-size:14px}
+.school-home .contact-pill:hover {background:#FFFFFF20}
+
+/* Destaques da escola */
+.school-home .highlights {padding:24px 0 10px}
+.school-home .highlight-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.school-home .highlight {display:flex;min-width:0;align-items:center;gap:10px;padding:15px 12px;border-radius:17px;background:var(--brand-soft);color:var(--brand-navy);font-size:13px;line-height:1.25}
+.school-home .highlight strong {font-weight:800}
+.school-home .highlight small {display:block;color:var(--brand-muted);font-size:11px;font-weight:700;margin-top:3px}
+.school-home .highlight-icon {width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;background:var(--brand-red)}
+.school-home .highlight-icon img {width:21px;height:21px;object-fit:contain}
+
+/* Apresentação */
+.school-home .about-section {padding:76px 0 72px}
+.school-home .about-layout {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:clamp(30px,5vw,66px)}
+.school-home .about-media {min-width:0;position:relative;padding-bottom:12px}
+.school-home .about-photo {display:block;width:100%;height:410px;object-fit:cover;border-radius:26px;box-shadow:0 15px 34px #64101C14}
+.school-home .photo-caption {position:absolute;bottom:-4px;left:22px;display:inline-block;padding:9px 17px;border-radius:999px;background:var(--brand-yellow);color:var(--brand-navy);font-size:13px;font-weight:900}
+.school-home .eyebrow {display:inline-block;margin:0 0 8px;padding:0;background:transparent;color:var(--brand-red);font:900 12px "Nunito Sans",sans-serif;letter-spacing:1.3px;text-transform:uppercase}
+.school-home .about-copy h2,.school-home .section-heading h2,.school-home .portal-head h2 {margin:0 0 14px;color:var(--brand-navy);font:800 clamp(30px,3.4vw,45px)/1.04 "Baloo 2",sans-serif;letter-spacing:-.35px}
+.school-home .about-copy p {margin:0 0 13px;color:#3D4659;font-size:15px;line-height:1.65}
+.school-home .school-stats {display:flex;align-items:flex-start;gap:clamp(20px,3vw,42px);flex-wrap:wrap;margin:22px 0 10px}
+.school-home .school-stats div {display:grid;gap:2px}
+.school-home .school-stats strong {color:var(--brand-red);font:800 42px/.98 "Baloo 2",sans-serif}
+.school-home .school-stats span {color:var(--brand-muted);font-size:11px;font-weight:800}
+.school-home .about-copy .source-note {margin:12px 0 0;color:var(--brand-muted);font-size:11px;line-height:1.45}
+
+/* Etapas */
+.school-home .learning-section {padding:70px 0;background:var(--brand-cream)}
+.school-home .section-heading {max-width:750px;margin:0 auto 30px;text-align:center}
+.school-home .section-heading h2 {margin-bottom:9px}
+.school-home .section-heading p {margin:0;color:var(--brand-muted);font-size:15px;line-height:1.55}
+.school-home .learning-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.school-home .learning-card {display:flex;align-items:flex-start;gap:18px;padding:27px;border:1px solid #F1E2D6;border-radius:22px;background:#fff;box-shadow:0 8px 24px #64101C0A}
+.school-home .learning-icon {width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:50%;background:var(--brand-yellow);color:var(--brand-navy);font-size:27px}
+.school-home .learning-card h3 {margin:1px 0 7px;color:var(--brand-red);font:800 23px/1.1 "Baloo 2",sans-serif}
+.school-home .learning-card p {margin:0;color:#3D4659;font-size:14px;line-height:1.6}
+.school-home .learning-note {margin:18px 0 0;text-align:center;color:var(--brand-muted);font-size:12px}
+
+/* Estrutura: ilustrações identificadas como tais */
+.school-home .structure-section {padding:72px 0 58px}
+.school-home .structure-section .section-heading {margin-bottom:27px}
+.school-home .structure-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.school-home .structure-grid figure {min-width:0;margin:0;overflow:hidden;border-radius:20px;background:#fff}
+.school-home .structure-grid img {display:block;width:100%;height:208px;object-fit:cover;border-radius:20px}
+.school-home .structure-grid figcaption {padding:11px 3px 0;color:var(--brand-navy);font-size:14px;font-weight:900}
+.school-home .structure-note {max-width:900px;margin:20px auto 0;color:var(--brand-muted);font-size:11px;line-height:1.55;text-align:center}
+
+/* Vida escolar e acessibilidade */
+.school-home .community-section {padding:10px 0 74px}
+.school-home .community-grid {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(270px,.85fr);gap:20px}
+.school-home .life-card {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);overflow:hidden;min-width:0;border-radius:25px;background:var(--brand-red);color:#fff}
+.school-home .life-card>img {display:block;width:100%;height:100%;min-height:300px;object-fit:cover}
+.school-home .life-card>div {padding:clamp(24px,3vw,38px);align-self:center}
+.school-home .life-card .eyebrow {color:var(--brand-yellow)}
+.school-home .life-card h2,.school-home .inclusion-card h2 {margin:0 0 12px;font:800 clamp(24px,2.5vw,32px)/1.05 "Baloo 2",sans-serif}
+.school-home .life-card p,.school-home .inclusion-card p {margin:0 0 17px;font-size:14px;line-height:1.6}
+.school-home .life-card p {color:#FFE9EC}
+.school-home .text-link {display:inline-flex;align-items:center;gap:7px;color:var(--brand-yellow);font-size:13px;font-weight:900}
+.school-home .inclusion-card {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:30px;border-radius:25px;background:var(--brand-cream);color:var(--brand-navy)}
+.school-home .inclusion-icon {display:grid;place-items:center;width:52px;height:52px;margin-bottom:15px;border-radius:50%;background:var(--brand-yellow);font-size:27px}
+.school-home .inclusion-card p {color:#3D4659;margin-bottom:0}
+
+/* Portais reais do roteamento, com aviso de demonstração */
+.school-home .portal-section {padding:70px 0;background:var(--brand-cream)}
+.school-home .portal-wrap {padding:clamp(22px,4vw,42px);border-radius:27px;background:transparent}
+.school-home .portal-head {margin-bottom:24px}
+.school-home .portal-head h2 {margin-bottom:8px}
+.school-home .portal-head p {margin:0;color:var(--brand-muted);font-size:15px}
+.school-home .portal-featured {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.school-home .portal-card {display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:190px;padding:28px;border:0;border-radius:22px;box-shadow:0 10px 26px #64101C12;transition:transform .18s,box-shadow .18s}
+.school-home .portal-card:hover {transform:translateY(-3px);box-shadow:0 15px 32px #64101C20}
+.school-home .portal-card strong {font:800 27px/1.05 "Baloo 2",sans-serif;color:#fff}
+.school-home .portal-card span {color:#FFE9EC;font-size:14px;line-height:1.5}
+.school-home .portal-card em {display:inline-flex;align-items:center;gap:7px;margin-top:auto;color:var(--brand-yellow);font-size:13px;font-weight:900;font-style:normal}
+.school-home .portal-student {background:var(--brand-red)}
+.school-home .portal-teacher {background:var(--brand-navy)}
+.school-home .portal-teacher span {color:#E2E7F0}
+.school-home .portal-sub {margin:28px 0 12px;color:var(--brand-navy);font:800 21px "Baloo 2",sans-serif}
+.school-home .portal-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px}
+.school-home .portal-mini {display:block;padding:17px 18px;border:1px solid #F1E2D6;border-radius:17px;background:#fff;transition:transform .18s,border-color .18s}
+.school-home .portal-mini:hover {border-color:var(--brand-red);transform:translateY(-2px)}
+.school-home .portal-mini strong {display:block;color:var(--brand-navy);font:800 15px "Nunito Sans",sans-serif}
+.school-home .portal-mini span {display:block;margin-top:6px;color:var(--brand-muted);font-size:12px;line-height:1.45}
+.school-home .portal-note {margin:18px 0 0;color:#765C20;font-size:11px;line-height:1.55}
+
+/* Contato e rodapé */
+.school-home .school-contact {padding:4px 0 68px}
+.school-home .contact-panel {display:flex;align-items:center;justify-content:space-between;gap:35px;padding:clamp(28px,4vw,54px);border-bottom:9px solid var(--brand-yellow);border-radius:28px;background:linear-gradient(115deg,#A00C24 0%,#C8102E 70%,#D82743 100%);color:#fff;box-shadow:0 13px 32px #64101C18}
+.school-home .contact-copy {max-width:650px}
+.school-home .contact-eyebrow {display:inline-block;margin-bottom:10px;color:var(--brand-yellow);font:900 12px "Nunito Sans",sans-serif;letter-spacing:1.4px}
+.school-home .contact-panel h2 {margin:0 0 10px;color:#fff;font:800 clamp(27px,3vw,39px)/1.04 "Baloo 2",sans-serif}
+.school-home .contact-panel p {margin:0;color:#FFE9EC;font-size:15px;line-height:1.6}
+.school-home .contact-actions {display:grid;min-width:275px;gap:12px;text-align:center}
+.school-home .contact-phone {display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:999px;background:var(--brand-yellow);color:var(--brand-navy);font:800 19px "Baloo 2",sans-serif}
+.school-home .contact-map {display:inline-flex;justify-content:center;padding:12px 19px;border:2px solid #FFFFFFCC;border-radius:999px;color:#fff;font-size:13px;font-weight:800}
+.school-home .contact-map:hover {background:#FFFFFF20}
+.school-home .contact-actions small {color:#FFE9EC;font-size:11px;line-height:1.45}
+.school-home .school-footer {margin-top:0;padding:0 0 23px;background:var(--brand-burgundy);color:#fff}
+.school-home .footer-accent {height:6px;background:var(--brand-yellow);margin-bottom:34px}
+.school-home .footer-grid {display:grid;grid-template-columns:1.4fr 1fr 1.3fr .8fr;align-items:center;gap:25px;padding-bottom:24px}
+.school-home .footer-brand {display:flex;align-items:center;gap:12px;color:#fff;font:800 22px/1.05 "Baloo 2",sans-serif}
+.school-home .footer-mascot {width:54px;height:65px;flex:0 0 54px;object-fit:contain}
+.school-home .footer-brand small {display:block;margin-top:6px;color:#F7D9DE;font:600 11px/1.4 "Nunito Sans",sans-serif}
+.school-home .footer-col {color:var(--brand-yellow);font-size:13px;font-weight:900}
+.school-home .footer-col small {display:block;margin-top:8px;color:#fff;font-size:12px;font-weight:600;line-height:1.6}
+.school-home .footer-col a {color:#fff}
+.school-home .footer-icon {width:15px;height:15px;margin-right:5px;vertical-align:middle}
+.school-home .demo-note {margin-top:0;padding-top:17px;border-top:1px solid #FFFFFF33;color:#F7D9DE;font-size:10px;line-height:1.55}
+.school-home a:focus-visible,.school-home button:focus-visible {outline:3px solid var(--brand-yellow);outline-offset:3px}
+
+/* Tablet e celular */
+@media(max-width:1120px) {
+  .school-home .nav {gap:13px}
+  .school-home .brand {min-width:205px}
+  .school-home .brand-name {font-size:24px}
+  .school-home .links {gap:11px;font-size:12px}
+  .school-home .nav-cta {padding:11px 15px;font-size:12px}
+  .school-home .highlight-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .school-home .structure-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .school-home .footer-grid {grid-template-columns:1.3fr 1fr 1.2fr}
+  .school-home .footer-col:last-child {grid-column:2}
+}
+@media(max-width:760px) {
+  .school-home .wrap {width:calc(100% - 36px)}
+  .school-home .topbar .wrap {flex-direction:column;justify-content:center;padding:8px 0;gap:5px}
+  .school-home .top-left {text-align:center;font-size:10px}
+  .school-home .top-right {gap:15px}
+  .school-home .nav {min-height:72px;justify-content:space-between;gap:10px}
+  .school-home .brand {min-width:0;gap:7px}
+  .school-home .brand-mascot {width:45px;height:56px;flex-basis:45px}
+  .school-home .brand-name {font-size:22px}
+  .school-home .brand-name small {font-size:8px}
+  .school-home .brand-tag {font-size:8px}
+  .school-home .nav-cta {display:none}
+  .school-home .menu {display:grid;place-items:center;padding:9px;border:0;border-radius:12px;background:var(--brand-soft);color:var(--brand-navy)}
+  .school-home .menu img {width:24px;height:24px}
+  .school-home .links {display:none}
+  .school-home .links.open {position:absolute;top:100%;left:0;right:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 22px 16px;border-top:1px solid #F1E6E1;background:#fff;box-shadow:0 12px 20px #64101C18}
+  .school-home .links.open a {padding:12px 4px;border-bottom:1px solid #F5ECE8;font-size:14px}
+  .school-home .links.open a:first-child {background:transparent;color:var(--brand-navy)}
+  .school-home .hero,.school-home .hero .wrap {min-height:525px}
+  .school-home .hero::before {background:linear-gradient(90deg,#A00C24F5 0%,#C8102EDB 48%,#C8102E66 100%),url("/assets/hero-fardamento.png") 58% center/cover no-repeat}
+  .school-home .hero-copy {max-width:520px;padding:65px 0 110px}
+  .school-home .hero h1 {font-size:clamp(42px,10vw,58px)}
+  .school-home .hero p {font-size:16px;max-width:430px}
+  .school-home .highlights {padding-top:18px}
+  .school-home .highlight-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .school-home .highlight {padding:11px 9px;gap:8px;font-size:11px}
+  .school-home .highlight-icon {width:35px;height:35px;flex-basis:35px}
+  .school-home .highlight-icon img {width:19px;height:19px}
+  .school-home .about-section {padding:54px 0}
+  .school-home .about-layout {grid-template-columns:1fr;gap:33px}
+  .school-home .about-photo {height:270px;border-radius:21px}
+  .school-home .about-copy h2,.school-home .section-heading h2,.school-home .portal-head h2 {font-size:34px}
+  .school-home .school-stats {gap:22px}
+  .school-home .school-stats strong {font-size:36px}
+  .school-home .learning-section,.school-home .portal-section {padding:52px 0}
+  .school-home .learning-grid {grid-template-columns:1fr;gap:12px}
+  .school-home .learning-card {padding:20px;gap:14px}
+  .school-home .learning-card h3 {font-size:21px}
+  .school-home .structure-section {padding:54px 0 44px}
+  .school-home .structure-grid {gap:13px}
+  .school-home .structure-grid img {height:155px;border-radius:16px}
+  .school-home .structure-grid figcaption {font-size:12px}
+  .school-home .community-section {padding:0 0 53px}
+  .school-home .community-grid {grid-template-columns:1fr;gap:13px}
+  .school-home .life-card {grid-template-columns:1fr}
+  .school-home .life-card>img {height:220px;min-height:0}
+  .school-home .life-card>div {padding:23px}
+  .school-home .inclusion-card {padding:24px}
+  .school-home .portal-wrap {padding:0}
+  .school-home .portal-featured {grid-template-columns:1fr;gap:12px}
+  .school-home .portal-card {min-height:170px;padding:23px}
+  .school-home .portal-card strong {font-size:24px}
+  .school-home .portal-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .school-home .portal-mini {padding:13px}
+  .school-home .portal-mini strong {font-size:13px}
+  .school-home .portal-mini span {font-size:11px}
+  .school-home .school-contact {padding:0 0 52px}
+  .school-home .contact-panel {flex-direction:column;align-items:stretch;gap:23px;padding:25px 21px;border-radius:22px}
+  .school-home .contact-actions {min-width:0;width:100%}
+  .school-home .contact-panel h2 {font-size:31px}
+  .school-home .footer-grid {grid-template-columns:1fr 1fr;gap:20px 13px}
+  .school-home .footer-brand {grid-column:1/-1}
+  .school-home .footer-col:last-child {grid-column:auto}
+  .school-home .footer-accent {margin-bottom:24px}
+}
+@media(max-width:420px) {
+  .school-home .top-left {font-size:9px}
+  .school-home .brand-mascot {width:39px;height:50px;flex-basis:39px}
+  .school-home .brand-name {font-size:20px}
+  .school-home .hero,.school-home .hero .wrap {min-height:500px}
+  .school-home .hero-copy {padding-top:52px}
+  .school-home .hero h1 {font-size:40px}
+  .school-home .hero-actions {align-items:flex-start;flex-direction:column}
+  .school-home .highlight-grid {gap:7px}
+  .school-home .structure-grid img {height:130px}
+  .school-home .portal-grid {grid-template-columns:1fr}
+  .school-home .footer-grid {grid-template-columns:1fr}
+  .school-home .footer-brand,.school-home .footer-col:last-child {grid-column:auto}
+}
