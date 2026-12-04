@@ -3696,3 +3696,199 @@ html.smooth-scroll-enabled {
     border: 2px solid #000;
   }
 }
+
+
+/* ========================================
+   ITERAÇÃO 15-16: SEO avançado e Performance final
+   ======================================== */
+
+/* Image optimization hints */
+.school-home img {
+  content-visibility: auto;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+.school-home img[loading="lazy"] {
+  min-height: 100px; /* Prevent layout shift */
+}
+
+/* Critical CSS para above-the-fold */
+.school-home .topbar,
+.school-home .school-header,
+.school-home .hero {
+  content-visibility: visible;
+}
+
+/* Defer offscreen sections */
+.school-home section:not(.hero):not(.highlights) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+/* Smooth font rendering */
+.school-home {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Optimize animations for 60fps */
+@media (min-width: 1024px) {
+  .school-home .learning-card,
+  .school-home .structure-figure,
+  .school-home .portal-card,
+  .school-home .portal-mini {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+}
+
+/* Reduce paint area on scroll */
+.school-home .school-header {
+  isolation: isolate;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Optimize for mobile scrolling */
+@media (max-width: 760px) {
+  .school-home {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+  
+  .school-home img {
+    will-change: auto; /* Remove on mobile to save memory */
+  }
+}
+
+/* Lazy hydration optimization */
+.school-home .portal-section,
+.school-home .school-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
+/* Prevent flash of unstyled content */
+.school-home {
+  opacity: 1;
+  animation: none;
+}
+
+.school-home.is-loading {
+  opacity: 0;
+}
+
+/* Optimize for print (reduce file size) */
+@media print {
+  .school-home .hero::before,
+  .school-home .hero-neckline,
+  .school-home *::before,
+  .school-home *::after {
+    display: none !important;
+  }
+  
+  .school-home img {
+    max-width: 100%;
+    page-break-inside: avoid;
+  }
+}
+
+/* Resource hints for critical assets */
+.school-home {
+  /* Fonts will be preloaded via link preload in head */
+  font-display: swap;
+}
+
+/* GPU compositing for smooth animations */
+.school-home .back-to-top,
+.school-home .scroll-progress,
+.school-home .school-header.is-scrolled {
+  will-change: transform, opacity;
+}
+
+/* Optimize background gradients */
+.school-home .hero,
+.school-home .school-contact {
+  background-attachment: scroll; /* Better performance than fixed */
+}
+
+/* Reduce repaints during scroll */
+.school-home main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Optimize shadow rendering */
+.school-home .learning-card,
+.school-home .structure-figure,
+.school-home .portal-card {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.school-home .learning-card:hover,
+.school-home .structure-figure:hover,
+.school-home .portal-card:hover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+/* Critical rendering path optimization */
+.school-home .hero-copy,
+.school-home .topbar {
+  contain: layout style;
+}
+
+/* Prevent layout shift from dynamic content */
+.school-home .stat-figure strong {
+  min-width: 3ch;
+  display: inline-block;
+}
+
+.school-home .hero-actions {
+  min-height: 60px;
+}
+
+/* Optimize for Core Web Vitals */
+/* LCP optimization: hero above fold */
+.school-home .hero {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+}
+
+/* CLS optimization: reserve space */
+.school-home .about-photo {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.school-home .footer-logo {
+  aspect-ratio: 240 / 94;
+  object-fit: contain;
+}
+
+/* FID optimization: reduce JS blocking */
+.school-home .mobile-nav[open] .mobile-links {
+  will-change: auto; /* Remove after animation */
+}
+
+/* Network optimization hints */
+@supports (content-visibility: auto) {
+  .school-home section {
+    content-visibility: auto;
+  }
+}
+
+/* Battery saving mode */
+@media (prefers-reduced-data: reduce) {
+  .school-home img {
+    content-visibility: auto;
+  }
+  
+  .school-home .hero,
+  .school-home .school-contact {
+    background-image: none;
+    background-color: var(--brand-pink);
+  }
+}

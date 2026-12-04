@@ -303,37 +303,118 @@ export default function SchoolHome() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "School",
-            "name": "Centro Educacional Pincel Mágico",
-            "alternateName": "Pincel Mágico",
-            "description": "Educação Infantil a partir do G2 e Ensino Fundamental do 1º ao 9º ano, em Chapada do Rio Vermelho, Salvador, Bahia.",
-            "url": "https://pincel-magico-site.vercel.app/pincelmagico",
-            "telephone": "+55-71-3240-6239",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "Rua Antonino Casaes, 270",
-              "addressLocality": "Salvador",
-              "addressRegion": "BA",
-              "addressCountry": "BR",
-              "postalCode": "41301-325"
-            },
-            "geo": {
-              "@type": "GeoCoordinates",
-              "latitude": "-12.9977",
-              "longitude": "-38.4648"
-            },
-            "sameAs": [
-              "https://www.instagram.com/_magicopincel/"
-            ],
-            "areaServed": {
-              "@type": "City",
-              "name": "Salvador",
-              "containedIn": {
-                "@type": "State",
-                "name": "Bahia"
+            "@graph": [
+              {
+                "@type": "School",
+                "@id": "https://www.pincelmagico.com.br/pincelmagico#organization",
+                "name": "Centro Educacional Pincel Mágico",
+                "alternateName": "Pincel Mágico",
+                "url": "https://www.pincelmagico.com.br/pincelmagico",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://www.pincelmagico.com.br/assets/logo-pincel-magico.webp",
+                  "width": 240,
+                  "height": 94
+                },
+                "image": {
+                  "@type": "ImageObject",
+                  "url": "https://www.pincelmagico.com.br/assets/fachada-escola.png",
+                  "width": 1050,
+                  "height": 700
+                },
+                "description": "Educação Infantil a partir do G2 e Ensino Fundamental do 1º ao 9º ano, em Chapada do Rio Vermelho, Salvador, Bahia.",
+                "telephone": "+55-71-3240-6239",
+                "address": {
+                  "@type": "PostalAddress",
+                  "streetAddress": "Rua Antonino Casaes, 270",
+                  "addressLocality": "Salvador",
+                  "addressRegion": "BA",
+                  "addressCountry": "BR",
+                  "postalCode": "41301-325"
+                },
+                "geo": {
+                  "@type": "GeoCoordinates",
+                  "latitude": "-12.9977",
+                  "longitude": "-38.4648"
+                },
+                "sameAs": [
+                  "https://www.instagram.com/_magicopincel/"
+                ],
+                "areaServed": {
+                  "@type": "City",
+                  "name": "Salvador",
+                  "containedIn": {
+                    "@type": "State",
+                    "name": "Bahia"
+                  }
+                },
+                "educationalLevel": ["Educação Infantil", "Ensino Fundamental"],
+                "hasOfferCatalog": {
+                  "@type": "OfferCatalog",
+                  "name": "Níveis de ensino oferecidos",
+                  "itemListElement": [
+                    {
+                      "@type": "Offer",
+                      "itemOffered": {
+                        "@type": "EducationalOccupationalProgram",
+                        "name": "Educação Infantil",
+                        "description": "A partir do G2 (2 anos)"
+                      }
+                    },
+                    {
+                      "@type": "Offer",
+                      "itemOffered": {
+                        "@type": "EducationalOccupationalProgram",
+                        "name": "Ensino Fundamental",
+                        "description": "Do 1º ao 9º ano"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "@type": "WebSite",
+                "@id": "https://www.pincelmagico.com.br/pincelmagico#website",
+                "url": "https://www.pincelmagico.com.br/pincelmagico",
+                "name": "Centro Educacional Pincel Mágico",
+                "publisher": {
+                  "@id": "https://www.pincelmagico.com.br/pincelmagico#organization"
+                },
+                "inLanguage": "pt-BR"
+              },
+              {
+                "@type": "WebPage",
+                "@id": "https://www.pincelmagico.com.br/pincelmagico#webpage",
+                "url": "https://www.pincelmagico.com.br/pincelmagico",
+                "name": "Centro Educacional Pincel Mágico — Educação que inspira, inclui e transforma",
+                "isPartOf": {
+                  "@id": "https://www.pincelmagico.com.br/pincelmagico#website"
+                },
+                "about": {
+                  "@id": "https://www.pincelmagico.com.br/pincelmagico#organization"
+                },
+                "description": "Educação Infantil a partir do G2 e Ensino Fundamental do 1º ao 9º ano, em Chapada do Rio Vermelho, Salvador, Bahia.",
+                "inLanguage": "pt-BR"
+              },
+              {
+                "@type": "BreadcrumbList",
+                "@id": "https://www.pincelmagico.com.br/pincelmagico#breadcrumb",
+                "itemListElement": [
+                  {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Início",
+                    "item": "https://www.pincelmagico.com.br/"
+                  },
+                  {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Pincel Mágico",
+                    "item": "https://www.pincelmagico.com.br/pincelmagico"
+                  }
+                ]
               }
-            },
-            "educationalLevel": ["Educação Infantil", "Ensino Fundamental"]
+            ]
           })
         }}
       />
