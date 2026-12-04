@@ -1,5 +1,7 @@
 # Pincel Mágico — roadmap
 
+> **Estado atual (03/12/2026)**: além da camada demonstrativa, o repositório já contém a camada operacional real (24 migrations Postgres/RLS/RPCs validadas em PGlite, 24 API Routes server-side, autenticação via membership Supabase e workspaces conectados de Gestão, Secretaria, Financeiro e Docência). Nada disso está ligado a um projeto Supabase hospedado. As seções mais antigas abaixo descrevem o estágio em que foram escritas; a referência canônica do estado atual é `docs/PLATFORM-ARCHITECTURE.md`.
+
 ## Objetivo
 
 Entregar o site institucional e protótipos funcionais dos setores escolares (Aluno, Docente, Família, Secretaria, Direção, Financeiro, Biblioteca e Operações) para apresentação e validação com a direção. O foco é exclusivamente o Centro Educacional Pincel Mágico.

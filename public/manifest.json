@@ -1,0 +1,21 @@
+{
+  "name": "Centro Educacional Pincel Mágico",
+  "short_name": "Pincel Mágico",
+  "description": "Site institucional e portais da comunidade escolar",
+  "start_url": "/pincelmagico",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#C8102E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/logo-pincel-magico.webp",
+      "sizes": "240x94",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["education"],
+  "lang": "pt-BR",
+  "dir": "ltr"
+}

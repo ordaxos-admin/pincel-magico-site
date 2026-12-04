@@ -1127,3 +1127,146 @@ section {
     flex-basis: 24px;
   }
 }
+
+/* ===== Polimento de layout para apresentação (UI/UX) ===== */
+:root { --font-head: Nunito, "Segoe UI", system-ui, sans-serif; }
+body { font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.section-title, .lower-card h2, .learn-card h3, .center-head h2, .footer-brand { font-family: var(--font-head); }
+
+/* Ritmo vertical consistente entre seções */
+main > section { padding: 28px 0; }
+.quickbar { margin-bottom: 8px; }
+
+/* Cabeçalho: mascote não estoura a barra */
+header { border-radius: 0; }
+.nav { height: 84px; }
+.brand-mascot { height: 76px; width: 54px; flex-basis: 54px; margin-top: 0; }
+.brand-tag { margin-top: 3px; }
+
+/* Hero: selo menor, sem cobrir os rostos nem ser cortado */
+.hero-copy { max-width: 400px; }
+.enroll-sticker {
+  width: 176px; height: 168px; right: 3%; top: 26px;
+  border-width: 6px; clip-path: none; border-radius: 22px;
+  transform: rotate(4deg); filter: drop-shadow(0 6px 10px #062f7855);
+}
+.enroll-sticker .sticker-icon { width: 36px; height: 36px; margin-bottom: 4px; }
+.enroll-sticker b { font-size: 22px; letter-spacing: -.3px; }
+.enroll-sticker strong { font-size: 27px; text-shadow: none; }
+
+/* Faixa de destaques */
+.quickbar .wrap { padding: 12px 22px; }
+.quick { font-size: 13px; text-align: left; }
+.quick-icon { padding: 9px; }
+
+/* Blocos "Escola" e "Estrutura" */
+.feature-grid { align-items: stretch; }
+.about-panel, .structure-panel { height: 100%; }
+.about-photo { height: 100%; min-height: 210px; border-radius: 0; }
+.about-text { padding: 20px 22px 20px 0; }
+.about-text p { line-height: 1.5; font-size: 14px; }
+.structure-list img { height: 118px; }
+.structure-list figcaption { margin-top: 8px; font-size: 13px; }
+.structure-note { margin-top: 14px !important; font-size: 12px !important; line-height: 1.5 !important; color: var(--muted); }
+
+/* Jornada de aprendizagem */
+.learning { padding: 40px 0 34px; margin-top: 10px; }
+.learn-card p { font-size: 14px; }
+
+/* Cards inferiores com mesma altura e botões alinhados */
+.lower-grid { align-items: stretch; }
+.lower-card { display: flex; flex-direction: column; padding: 22px; }
+.lower-card .card-image { float: none; width: 100%; height: 150px; margin: 0 0 14px; order: 2; }
+.lower-card h2 { display: flex; align-items: center; gap: 9px; }
+.lower-card p { line-height: 1.5; }
+.lower-card .small-link { margin-top: auto; align-self: flex-start; }
+.lower-card.values { justify-content: flex-start; }
+
+/* Contato / matrículas */
+.school-contact { padding: 34px 0 10px; }
+.contact-panel {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px;
+  background: linear-gradient(120deg, #062f78 0%, #0759b5 100%);
+  color: #fff; border-radius: 28px; padding: clamp(24px, 4vw, 44px);
+  box-shadow: var(--shadow);
+}
+.contact-copy { max-width: 640px; }
+.contact-eyebrow { display: inline-block; font: 900 12px var(--font-head); letter-spacing: 1.6px; color: var(--yellow); margin-bottom: 10px; }
+.contact-panel h2 { font: 1000 clamp(24px, 3vw, 34px)/1.1 var(--font-head); margin: 0 0 10px; }
+.contact-panel p { margin: 0; color: #dbeaff; font-size: 15px; line-height: 1.55; }
+.contact-actions { display: grid; gap: 12px; justify-items: stretch; min-width: 280px; text-align: center; }
+.contact-phone {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--yellow); color: #052d70; font: 1000 18px var(--font-head);
+  padding: 14px 24px; border-radius: 30px; box-shadow: 0 4px 0 #e5b800;
+}
+.contact-map {
+  display: inline-flex; justify-content: center; padding: 12px 22px; border-radius: 30px;
+  border: 2px solid #ffffffaa; font-weight: 900; font-size: 14px;
+}
+.contact-map:hover { background: #ffffff1f; }
+.contact-actions small { color: #c9dcf7; font-size: 12px; line-height: 1.4; }
+
+/* Portais */
+.portal-section { padding: 40px 0 10px; }
+.portal-section .wrap { background: #f0f6fc; border-radius: 28px; padding: clamp(22px, 4vw, 44px); }
+.portal-head { margin-bottom: 22px; }
+.eyebrow { display: inline-block; font: 900 12px var(--font-head); letter-spacing: 1.4px; text-transform: uppercase; color: var(--blue); background: #fff; padding: 5px 12px; border-radius: 20px; margin-bottom: 10px; }
+.portal-head h2 { font: 1000 clamp(24px, 3vw, 32px)/1.1 var(--font-head); margin: 0 0 8px; }
+.portal-head p { margin: 0; color: var(--muted); font-size: 15px; }
+.portal-featured { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.portal-card {
+  display: flex; flex-direction: column; gap: 8px; background: #fff; border-radius: 20px;
+  padding: 24px; box-shadow: var(--shadow); border-top: 5px solid var(--yellow);
+  transition: transform .18s, box-shadow .18s;
+}
+.portal-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px #052e7124; }
+.portal-card strong { font: 1000 21px var(--font-head); color: var(--blue); }
+.portal-card span { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.portal-card em { margin-top: 6px; font-style: normal; font-weight: 900; font-size: 13px; color: var(--navy); display: inline-flex; align-items: center; gap: 6px; }
+.portal-sub { font: 1000 17px var(--font-head); margin: 28px 0 12px; }
+.portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.portal-mini { background: #fff; border-radius: 16px; padding: 16px 18px; border: 1px solid #e0ebf7; transition: border-color .18s, transform .18s; }
+.portal-mini:hover { border-color: var(--blue); transform: translateY(-2px); }
+.portal-mini strong { display: block; font: 900 15px var(--font-head); color: var(--navy); }
+.portal-mini span { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.portal-note { margin: 22px 0 0; font-size: 12px; line-height: 1.5; color: #7a5c14; }
+
+/* Rodapé */
+footer { margin-top: 44px; padding: 34px 0 22px; }
+.footer-grid { grid-template-columns: 1.3fr 1fr 1.2fr 1fr auto; gap: 24px; align-items: center; }
+.footer-brand { display: flex; align-items: center; gap: 12px; font-size: 19px; line-height: 1.15; }
+.footer-mascot { width: 56px; height: 80px; object-fit: contain; flex: 0 0 56px; }
+.footer-col small { font-size: 12.5px; line-height: 1.5; }
+.footer-col a { display: inline-flex; align-items: center; gap: 6px; }
+.footer-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--yellow); color: #052d70; font-weight: 1000; padding: 12px 20px; border-radius: 30px; white-space: nowrap; }
+.demo-note { font-size: 11px; line-height: 1.5; margin-top: 20px; padding-top: 14px; border-top: 1px solid #ffffff33; }
+
+@media (max-width: 1050px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-cta { grid-column: 1 / -1; justify-self: start; }
+  .contact-panel { flex-direction: column; align-items: flex-start; }
+  .contact-actions { width: 100%; min-width: 0; }
+  .about-photo { height: 220px; border-radius: 26px 26px 0 0; }
+  .about-text { padding: 20px; }
+}
+@media (max-width: 760px) {
+  .portal-featured { grid-template-columns: 1fr; }
+  .enroll-sticker { width: 104px; height: 100px; top: 10px; border-width: 4px; border-radius: 14px; }
+  .enroll-sticker .sticker-icon { width: 22px; height: 22px; margin-bottom: 2px; }
+  .enroll-sticker b { font-size: 13px; }
+  .enroll-sticker strong { font-size: 17px; }
+  .brand-mascot { width: 40px; height: 58px; flex-basis: 40px; }
+  .quick { text-align: left; }
+  main > section { padding: 20px 0; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+
+/* Cartões inferiores: ordem título > imagem > texto > botão */
+.lower-card h2 { order: 0; }
+.lower-card .card-image { order: 1; }
+.lower-card p { order: 2; }
+.lower-card .small-link { order: 3; }
+.lower-card { min-height: 0; }
+.lower-card.values { justify-content: center; }
