@@ -390,7 +390,7 @@ export default function SecretariatEnrollmentDesk({
   ).length;
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.header}>
         <div>
           <p className={styles.eyebrow}>CENTRO EDUCACIONAL PINCEL MÁGICO · SECRETARIA</p>
@@ -713,6 +713,6 @@ export default function SecretariatEnrollmentDesk({
           <p className={styles.finePrint}>A Secretaria pode consultar a política. Apenas a Direção pode alterá-la.</p>
         )}
       </section>
-    </main>
+    </div>
   );
 }

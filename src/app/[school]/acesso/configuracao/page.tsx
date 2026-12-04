@@ -1,26 +1,31 @@
 import { notFound } from "next/navigation";
 import { getSchoolBySlug } from "@/lib/schools";
+import PortalStatus from "@/components/portal/portal-status";
+import styles from "@/components/portal/portal-status.module.css";
 
 type Props = { params: Promise<{ school: string }> };
 
 export default async function PortalConfigurationPage({ params }: Props) {
   const { school: slug } = await params;
-  const school = getSchoolBySlug(slug);
-  if (!school) notFound();
+  if (!getSchoolBySlug(slug)) notFound();
 
   return (
-    <main style={{ maxWidth: 720, margin: "4rem auto", padding: "2rem", fontFamily: "Arial, sans-serif" }}>
-      <p style={{ letterSpacing: ".12em", fontSize: ".75rem" }}>CENTRO EDUCACIONAL PINCEL MÁGICO</p>
-      <h1>Portal escolar ainda não configurado</h1>
+    <PortalStatus
+      schoolSlug={slug}
+      icon="clock"
+      tone="warning"
+      eyebrow="Portal escolar"
+      title="Portal em configuração"
+      actions={<a className={styles.secondary} href={`/${slug}`}>Voltar ao site da escola</a>}
+    >
       <p>
-        O acesso operacional está bloqueado porque a autenticação e a base oficial da escola
-        ainda não foram conectadas.
+        O acesso operacional está bloqueado porque a autenticação e a base oficial da escola ainda não foram
+        conectadas.
       </p>
       <p>
-        Nenhum dado de demonstração será apresentado como registro oficial. Solicite à direção
-        a conclusão da configuração antes de utilizar o portal.
+        Nenhum dado de demonstração será apresentado como registro oficial. Solicite à direção a conclusão da
+        configuração antes de utilizar o portal.
       </p>
-      <a href={`/${slug}`}>Voltar ao site da escola</a>
-    </main>
+    </PortalStatus>
   );
 }

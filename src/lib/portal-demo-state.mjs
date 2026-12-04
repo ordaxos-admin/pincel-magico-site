@@ -1,3 +1,4 @@
+import { DEMO_CLASS_NAMES } from "./school-demo-mocks.mjs";
 /**
  * Builds a local YYYY-MM-DD value for native date inputs without UTC shifts.
  *
@@ -40,7 +41,7 @@ export function getDateInputValue(offsetDays = 0, referenceDate = new Date()) {
  * @param {unknown} value
  * @returns {DemoMaterial[] | null}
  */
-const validClassNames = new Set(["3º ano · Turma A", "4º ano · Turma A", "5º ano · Turma B"]);
+const validClassNames = new Set(DEMO_CLASS_NAMES);
 
 export function normalizeMaterials(value) {
   if (!Array.isArray(value)) return null;
@@ -101,6 +102,15 @@ export function normalizeNotices(value) {
       body: item.body,
       date: item.date,
       audience: validAudiences.has(item.audience) ? item.audience : "Todas as turmas",
+      ...(typeof item.category === "string" ? { category: item.category } : {}),
+      ...(typeof item.requiresAcknowledgement === "boolean" ? { requiresAcknowledgement: item.requiresAcknowledgement } : {}),
+      ...(Array.isArray(item.acknowledgements) ? {
+        acknowledgements: item.acknowledgements
+          .filter((entry) => entry && typeof entry === "object" &&
+            Number.isSafeInteger(entry.guardianId) && entry.guardianId > 0 &&
+            typeof entry.acknowledgedAt === "string" && Number.isFinite(Date.parse(entry.acknowledgedAt)))
+          .map((entry) => ({ guardianId: entry.guardianId, acknowledgedAt: entry.acknowledgedAt })),
+      } : {}),
     }));
 }
 

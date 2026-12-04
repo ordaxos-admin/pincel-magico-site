@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import styles from "@/components/portal/portal-status.module.css";
 
 export default function SchoolLoginForm({ schoolSlug }: { schoolSlug: string }) {
   const router = useRouter();
@@ -34,22 +35,22 @@ export default function SchoolLoginForm({ schoolSlug }: { schoolSlug: string }) 
   }
 
   return (
-    <form onSubmit={submit} style={{ display: "grid", gap: "1rem", maxWidth: 420 }}>
-      <label style={{ display: "grid", gap: ".4rem" }}>
+    <form onSubmit={submit} className={styles.form}>
+      <label>
         E-mail
         <input type="email" autoComplete="username" required value={email}
           onChange={(event) => setEmail(event.target.value)} />
       </label>
-      <label style={{ display: "grid", gap: ".4rem" }}>
+      <label>
         Senha
         <input type="password" autoComplete="current-password" required value={password}
           onChange={(event) => setPassword(event.target.value)} />
       </label>
-      <button type="submit" disabled={busy}>
+      {message && <p className={styles.alert} role="alert">{message}</p>}
+      <button type="submit" className={styles.primary} disabled={busy}>
         {busy ? "Entrando..." : "Entrar"}
       </button>
-      {message && <p role="alert">{message}</p>}
-      <p>O acesso é criado pela direção ou secretaria; não existe cadastro público.</p>
+      <p className={styles.hint}>O acesso é criado pela direção ou secretaria; não existe cadastro público.</p>
     </form>
   );
 }

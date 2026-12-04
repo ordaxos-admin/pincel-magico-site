@@ -284,7 +284,7 @@ export default function SchoolAcademicSetup({ schoolSlug }: { schoolSlug: string
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>CENTRO EDUCACIONAL PINCEL MÁGICO · DIREÇÃO</p>
@@ -562,6 +562,6 @@ export default function SchoolAcademicSetup({ schoolSlug }: { schoolSlug: string
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }

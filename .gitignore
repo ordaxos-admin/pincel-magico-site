@@ -1,5 +1,7 @@
 node_modules/
 .next/
+build-presentation/
+build-validation/
 out/
 build/
 dist/

@@ -101,7 +101,7 @@ header {
 }
 .brand-name small {
   display:block;
-  font-size:12px;
+  font-size:13px;
   letter-spacing:0;
   margin-bottom:4px
 }
@@ -413,7 +413,7 @@ section {
   background:#fff0f4
 }
 .placeholder {
-  font-size:11px!important;
+  font-size:13px!important;
   color:#8a5f2c!important;
   background:#fff7df;
   border-radius:8px;
@@ -512,7 +512,7 @@ footer {
 }
 .footer-col small {
   display:block;
-  font-size:11px;
+  font-size:13px;
   font-weight:600;
   color:#d5e3fa;
   margin-top:5px
@@ -525,7 +525,7 @@ footer {
   font:700 10px "Nunito Sans"
 }
 .demo-note {
-  font-size:10px;
+  font-size:13px;
   color:#fce7a1;
   margin-top:14px
 }
@@ -535,14 +535,14 @@ footer {
   }
   .links {
     gap:12px;
-    font-size:12px
+    font-size:13px
   }
   .brand-name {
     font-size:20px
   }
   .nav>.cta {
     padding:12px 15px;
-    font-size:12px
+    font-size:13px
   }
   .quickbar .wrap {
     grid-template-columns:repeat(3,1fr)
@@ -566,13 +566,13 @@ footer {
     min-height:32px
   }
   .top-left {
-    font-size:11px
+    font-size:13px
   }
   .top-right {
     gap:9px
   }
   .top-right a:first-child {
-    font-size:11px
+    font-size:13px
   }
   .nav {
     height:74px
@@ -584,10 +584,10 @@ footer {
     font-size:18px
   }
   .brand-name small {
-    font-size:10px
+    font-size:13px
   }
   .brand-tag {
-    font-size:9px
+    font-size:13px
   }
   .links {
     display:none;
@@ -658,7 +658,7 @@ footer {
   }
   .quick {
     justify-content:flex-start;
-    font-size:12px
+    font-size:13px
   }
   .quick-icon {
     width:40px;
@@ -728,7 +728,7 @@ footer {
     gap:10px
   }
   .quick {
-    font-size:11px
+    font-size:13px
   }
   .section-title {
     font-size:22px
@@ -762,10 +762,10 @@ footer {
   letter-spacing:-.7px
 }
 .brand-name small {
-  font-size:12px
+  font-size:13px
 }
 .brand-tag {
-  font-size:10px;
+  font-size:13px;
   margin-top:4px
 }
 .links {
@@ -904,7 +904,7 @@ section {
   max-width:760px;
   text-align:center;
   color:var(--muted);
-  font-size:12px;
+  font-size:13px;
   line-height:1.6
 }
 :where(a,button,input,select,textarea,[tabindex]):focus-visible {
@@ -980,10 +980,10 @@ section {
     font-size: 18px;
   }
   .brand-name small {
-    font-size: 10px;
+    font-size: 13px;
   }
   .brand-tag {
-    font-size: 9px;
+    font-size: 13px;
   }
   .links {
     top: 74px;
@@ -1022,7 +1022,7 @@ section {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .quick {
-    font-size: 12px;
+    font-size: 13px;
   }
   .quick-icon {
     width: 40px;
@@ -1167,7 +1167,7 @@ header { border-radius: 0; }
 .about-text p { line-height: 1.5; font-size: 14px; }
 .structure-list img { height: 118px; }
 .structure-list figcaption { margin-top: 8px; font-size: 13px; }
-.structure-note { margin-top: 14px !important; font-size: 12px !important; line-height: 1.5 !important; color: var(--muted); }
+.structure-note { margin-top: 14px !important; font-size: 13px !important; line-height: 1.5 !important; color: var(--muted); }
 
 /* Jornada de aprendizagem */
 .learning { padding: 40px 0 34px; margin-top: 10px; }
@@ -1205,7 +1205,7 @@ header { border-radius: 0; }
   border: 2px solid #ffffffaa; font-weight: 900; font-size: 14px;
 }
 .contact-map:hover { background: #ffffff1f; }
-.contact-actions small { color: #c9dcf7; font-size: 12px; line-height: 1.4; }
+.contact-actions small { color: #c9dcf7; font-size: 13px; line-height: 1.4; }
 
 /* Portais */
 .portal-section { padding: 40px 0 10px; }
@@ -1229,18 +1229,19 @@ header { border-radius: 0; }
 .portal-mini { background: #fff; border-radius: 16px; padding: 16px 18px; border: 1px solid #e0ebf7; transition: border-color .18s, transform .18s; }
 .portal-mini:hover { border-color: var(--blue); transform: translateY(-2px); }
 .portal-mini strong { display: block; font: 900 15px var(--font-head); color: var(--navy); }
-.portal-mini span { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-.portal-note { margin: 22px 0 0; font-size: 12px; line-height: 1.5; color: #7a5c14; }
+.portal-mini span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.portal-note { margin: 22px 0 0; font-size: 13px; line-height: 1.5; color: #7a5c14; }
 
 /* Rodapé */
 footer { margin-top: 44px; padding: 34px 0 22px; }
 .footer-grid { grid-template-columns: 1.3fr 1fr 1.2fr 1fr auto; gap: 24px; align-items: center; }
 .footer-brand { display: flex; align-items: center; gap: 12px; font-size: 19px; line-height: 1.15; }
 .footer-mascot { width: 56px; height: 80px; object-fit: contain; flex: 0 0 56px; }
-.footer-col small { font-size: 12.5px; line-height: 1.5; }
-.footer-col a { display: inline-flex; align-items: center; gap: 6px; }
+.footer-col small { font-size: 13px; line-height: 1.5; }
+.footer-col a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.footer-col small, .footer-col .demo-note { font-size: 13px; }
 .footer-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--yellow); color: #052d70; font-weight: 1000; padding: 12px 20px; border-radius: 30px; white-space: nowrap; }
-.demo-note { font-size: 11px; line-height: 1.5; margin-top: 20px; padding-top: 14px; border-top: 1px solid #ffffff33; }
+.demo-note { font-size: 13px; line-height: 1.5; margin-top: 20px; padding-top: 14px; border-top: 1px solid #ffffff33; }
 
 @media (max-width: 1050px) {
   .footer-grid { grid-template-columns: 1fr 1fr; }
@@ -1270,3 +1271,6 @@ footer { margin-top: 44px; padding: 34px 0 22px; }
 .lower-card .small-link { order: 3; }
 .lower-card { min-height: 0; }
 .lower-card.values { justify-content: center; }
+
+/* Texto auxiliar nunca abaixo de 13px (o padrao do navegador para small e 83% do pai). */
+:where(small) { font-size: max(13px, 0.875em); }

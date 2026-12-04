@@ -51,20 +51,58 @@ test("first canonical store includes academic, tuition and payment defaults", ()
     operations: initialOperationsData,
   });
 
-  assert.equal(snapshot.operations.billingPlans.length, 2);
-  assert.equal(snapshot.operations.bills.filter((item) => item.category === "Mensalidade").length, 2);
-  assert.equal(snapshot.operations.payments.length, 0);
+  assert.equal(snapshot.operations.billingPlans.length, initialOperationsData.billingPlans.length);
+  assert.equal(
+    snapshot.operations.bills.filter((item) => item.category === "Mensalidade").length,
+    initialOperationsData.bills.filter((item) => item.category === "Mensalidade").length,
+  );
+  assert.equal(snapshot.operations.payments.length, initialOperationsData.payments.length);
   assert.ok(snapshot.operations.academicTerms.length > 0);
   assert.ok(snapshot.operations.subjects.length > 0);
   assert.ok(snapshot.operations.assessments.length > 0);
   assert.ok(snapshot.operations.grades.length > 0);
   assert.ok(snapshot.operations.classes.length > 0);
-  assert.deepEqual(snapshot.operations.documents, []);
+  assert.deepEqual(snapshot.operations.documents, []); // Reserved for private storage receipts.
+  assert.equal(snapshot.operations.demoDocumentChecklist.length, initialOperationsData.demoDocumentChecklist.length);
   assert.deepEqual(snapshot.operations.auditEvents, []);
   assert.deepEqual(snapshot.operations.taskSubmissions, initialOperationsData.taskSubmissions);
   assert.ok(snapshot.operations.classes.length > 0);
   assert.ok(snapshot.operations.enrollments.every((item) => Number.isInteger(item.documentsRequired)));
   assert.deepEqual(storage.keys(), [SCHOOL_DEMO_STORAGE_KEY]);
+});
+
+test("student profile, health, emergency contacts, pickup permissions and image consent persist in the canonical store", () => {
+  const storage = new MemoryStorage();
+  const defaults = { school: initialSchoolData, operations: initialOperationsData };
+  const seeded = ensureSchoolDemoStore(storage, defaults);
+  const student = seeded.operations.students.find((item) => item.id === 1);
+  assert.ok(student?.profile);
+
+  const profile = {
+    ...student.profile,
+    health: { ...student.profile.health, allergies: "Amendoim (exemplo atualizado)" },
+    emergencyContacts: [
+      ...student.profile.emergencyContacts,
+      { id: 3, name: "Contato de demonstração", relationship: "Tia", phone: "(71) 0000-0003" },
+    ],
+    authorizedPickup: ["Ana Matos · Mãe"],
+    imageConsentStatus: "revoked",
+    imageConsentUpdatedAt: "2026-12-04",
+  };
+  const students = seeded.operations.students.map((item) =>
+    item.id === student.id ? { ...item, profile } : item,
+  );
+  writeSchoolDemoSection(storage, "operations", { students }, defaults);
+
+  const reloaded = ensureSchoolDemoStore(storage, defaults);
+  const saved = reloaded.operations.students.find((item) => item.id === 1)?.profile;
+  assert.equal(saved.health.allergies, "Amendoim (exemplo atualizado)");
+  assert.equal(saved.emergencyContacts.length, 3);
+  assert.equal(saved.authorizedPickup.length, 1);
+  assert.equal(saved.imageConsentStatus, "revoked");
+  assert.equal(saved.imageConsentUpdatedAt, "2026-12-04");
+  assert.equal(reloaded.operations.billingPlans.length, seeded.operations.billingPlans.length);
+  assert.equal(reloaded.operations.bills.length, seeded.operations.bills.length);
 });
 
 test("academic grade writes preserve the financial ledger and shared school records", () => {
@@ -83,9 +121,9 @@ test("academic grade writes preserve the financial ledger and shared school reco
   const saved = parseSchoolDemoStore(storage.getItem(SCHOOL_DEMO_STORAGE_KEY));
 
   assert.equal(saved.operations.grades.length, seeded.operations.grades.length + 1);
-  assert.equal(saved.operations.billingPlans.length, 2);
+  assert.equal(saved.operations.billingPlans.length, initialOperationsData.billingPlans.length);
   assert.equal(saved.operations.bills.length, seeded.operations.bills.length);
-  assert.equal(saved.operations.payments.length, 0);
+  assert.equal(saved.operations.payments.length, initialOperationsData.payments.length);
   assert.equal(saved.school.tasks.length, initialSchoolData.tasks.length);
 });
 

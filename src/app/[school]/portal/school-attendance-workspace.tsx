@@ -289,7 +289,7 @@ export default function SchoolAttendanceWorkspace({schoolSlug,canManageAsAdmin=f
   const selectedTerm=workspace?.academicTerms.find((item)=>item.id===academicTermId);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.hero}>
         <div>
           <span className={styles.eyebrow}>OPERAÇÃO PEDAGÓGICA</span>
@@ -408,6 +408,6 @@ export default function SchoolAttendanceWorkspace({schoolSlug,canManageAsAdmin=f
       {!loadingWorkspace&&workspace&&(!workspace.subjects.length||!workspace.academicTerms.length)&&
         <p className={styles.warning}>A chamada depende de um componente curricular e de um período letivo aberto para esta data.</p>}
       <p className={styles.footnote}>A frequência é gravada no PostgreSQL da escola quando o Supabase institucional está configurado. Esta tela não usa dados demonstrativos como registros oficiais.</p>
-    </main>
+    </div>
   );
 }

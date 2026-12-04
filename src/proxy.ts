@@ -3,7 +3,7 @@ import { isSchoolDemoMode, isSupabaseConfigured } from "@/lib/supabase/config";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
-  // Demo records are fictional, local-only and are never enabled in production.
+  // Without a configured backend, production previews remain fictional and local-only.
   if (isSchoolDemoMode()) return NextResponse.next();
 
   const schoolSlug = request.nextUrl.pathname.split("/").filter(Boolean)[0] ?? "pincelmagico";

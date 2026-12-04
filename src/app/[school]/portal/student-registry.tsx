@@ -291,7 +291,7 @@ export default function StudentRegistry({ schoolSlug }: { schoolSlug: string }) 
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>CENTRO EDUCACIONAL PINCEL MÃƒÂGICO Ã‚Â· SECRETARIA</p>
@@ -552,6 +552,6 @@ export default function StudentRegistry({ schoolSlug }: { schoolSlug: string }) 
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

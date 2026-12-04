@@ -1,0 +1,31 @@
+.viewer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  margin: 0 0 16px;
+  border: 1px dashed var(--pm-line);
+  border-radius: var(--pm-radius-md);
+  background: var(--pm-yellow-50);
+  color: var(--pm-navy);
+  font-size: 0.9rem;
+}
+
+.viewer span {
+  font-weight: 700;
+}
+
+.viewer select {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--pm-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--pm-text);
+  font: inherit;
+  font-size: 1rem;
+}

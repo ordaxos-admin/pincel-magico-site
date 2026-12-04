@@ -233,6 +233,84 @@ export function getAttendanceSummary(attendance, { classId, date } = {}) {
   };
 }
 
+export function getMonthlyAttendanceSummary(attendance, students, { classId, className, month } = {}) {
+  const empty = {
+    month: null, total: 0, present: 0, absent: 0, excused: 0, late: 0,
+    daysWithRecords: 0, studentsWithRecords: 0, attendanceRate: 0, students: [],
+  };
+  if (!Array.isArray(attendance) || !Array.isArray(students) ||
+      !Number.isSafeInteger(classId) || typeof className !== "string" ||
+      !className.trim() || typeof month !== "string" || !(/^[0-9]{4}-(0[1-9]|1[0-2])$/).test(month)) {
+    return empty;
+  }
+
+  const eligibleStudents = students.filter((student) =>
+    isRecord(student) &&
+    Number.isSafeInteger(student.id) &&
+    typeof student.name === "string" &&
+    (student.classId === classId || (!Number.isSafeInteger(student.classId) && student.className === className)) &&
+    !["Inativo", "Transferido", "Cancelado"].includes(student.status)
+  );
+  const classRecords = attendance.filter((item) =>
+    isRecord(item) &&
+    typeof item.date === "string" &&
+    DATE_PATTERN.test(item.date) &&
+    item.date.slice(0, 7) === month &&
+    (item.classId === classId || (!Number.isSafeInteger(item.classId) && item.className === className)) &&
+    ATTENDANCE_STATUSES.has(item.status) &&
+    eligibleStudents.some((student) =>
+      item.studentId === student.id || (!Number.isSafeInteger(item.studentId) && item.student === student.name)
+    )
+  );
+  const monthlyStudents = eligibleStudents
+    .map((student) => {
+      const byDate = new Map();
+      for (const item of classRecords) {
+        if (item.studentId === student.id || (!Number.isSafeInteger(item.studentId) && item.student === student.name)) {
+          byDate.set(item.date, item);
+        }
+      }
+      const records = [...byDate.values()];
+      const present = records.filter((item) => item.status === "Presente").length;
+      const absent = records.filter((item) => item.status === "Falta").length;
+      const excused = records.filter((item) => item.status === "Falta justificada").length;
+      const late = records.filter((item) => item.status === "Atrasado").length;
+      const total = present + absent + excused + late;
+      return {
+        studentId: student.id,
+        student: student.name,
+        total,
+        present,
+        absent,
+        excused,
+        late,
+        attendanceRate: total ? Math.round(present / total * 100) : 0,
+        lastRecordedDate: records.map((item) => item.date).sort().at(-1) ?? null,
+      };
+    })
+    .sort((a, b) => a.student.localeCompare(b.student, "pt-BR"));
+
+  const total = monthlyStudents.reduce((sum, item) => sum + item.total, 0);
+  const present = monthlyStudents.reduce((sum, item) => sum + item.present, 0);
+  const absent = monthlyStudents.reduce((sum, item) => sum + item.absent, 0);
+  const excused = monthlyStudents.reduce((sum, item) => sum + item.excused, 0);
+  const late = monthlyStudents.reduce((sum, item) => sum + item.late, 0);
+  const recordedDates = new Set(classRecords.map((item) => item.date));
+
+  return {
+    month,
+    total,
+    present,
+    absent,
+    excused,
+    late,
+    daysWithRecords: recordedDates.size,
+    studentsWithRecords: monthlyStudents.filter((item) => item.total > 0).length,
+    attendanceRate: total ? Math.round(present / total * 100) : 0,
+    students: monthlyStudents,
+  };
+}
+
 export function buildClassDailyAttendance(attendance, students, schoolClass, date) {
   if (!Array.isArray(attendance) || !Array.isArray(students) || !isRecord(schoolClass) ||
       !Number.isSafeInteger(schoolClass.id) || typeof date !== "string" || !DATE_PATTERN.test(date)) return [];

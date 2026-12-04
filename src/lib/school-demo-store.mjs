@@ -5,7 +5,7 @@ export const LEGACY_PORTAL_STORAGE_KEY = "pincelmagico-portal-demo-v1";
 export const LEGACY_OPERATIONS_STORAGE_KEY = "pincelmagico-operacao-escolar-demo-v1";
 const SCHEMA_VERSION = 1;
 
-const OPERATION_COLLECTIONS = ["students", "classes", "staff", "enrollments", "attendance", "taskSubmissions", "bills", "billingPlans", "payments", "academicTerms", "subjects", "assessments", "grades", "books", "assets", "plans", "messages", "documents", "auditEvents"];
+const OPERATION_COLLECTIONS = ["students", "classes", "staff", "enrollments", "attendance", "taskSubmissions", "lessonJournal", "bills", "billingPlans", "payments", "academicTerms", "subjects", "assessments", "grades", "books", "assets", "plans", "messages", "documents", "demoDocumentChecklist", "auditEvents", "collectionActions", "admissionLeads"];
 const SCHOOL_COLLECTIONS = ["tasks", "notices", "materials", "events"];
 
 function isRecord(value) {

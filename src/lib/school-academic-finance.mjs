@@ -13,9 +13,10 @@ export function upsertGrade(grades, input) {
     throw new TypeError("A valid student is required.");
   }
   if (!isValidGrade(input.score)) throw new RangeError("A grade must be between 0 and 10.");
-  const existing = grades.find((item) =>
+  const existingIndex = grades.findIndex((item) =>
     item?.assessmentId === input.assessmentId && item?.studentId === input.studentId
   );
+  const existing = existingIndex >= 0 ? grades[existingIndex] : null;
   const next = {
     id: existing?.id ?? input.id,
     assessmentId: input.assessmentId,
@@ -25,9 +26,29 @@ export function upsertGrade(grades, input) {
     updatedAt: typeof input.updatedAt === "string" ? input.updatedAt : "",
   };
   if (!Number.isSafeInteger(next.id) || next.id < 1) throw new TypeError("A valid grade identifier is required.");
-  return existing
-    ? grades.map((item) => item === existing ? next : item)
-    : [...grades, next];
+  if (!existing) return [...grades, next];
+
+  let retained = false;
+  return grades.flatMap((item) => {
+    if (item?.assessmentId !== input.assessmentId || item?.studentId !== input.studentId) return [item];
+    if (retained) return [];
+    retained = true;
+    return [next];
+  });
+}
+
+export function resolveReportCardGrade(grades, studentId, assessmentId) {
+  if (!Array.isArray(grades) || !Number.isSafeInteger(studentId) || studentId < 1 ||
+      !Number.isSafeInteger(assessmentId) || assessmentId < 1) {
+    return { status: "missing", grade: null };
+  }
+  const matches = grades.filter((item) =>
+    item?.assessmentId === assessmentId && item?.studentId === studentId
+  );
+  if (matches.length === 0) return { status: "missing", grade: null };
+  if (matches.length > 1) return { status: "ambiguous", grade: null };
+  if (!isValidGrade(matches[0].score)) return { status: "invalid", grade: null };
+  return { status: "valid", grade: matches[0] };
 }
 
 export function calculateReportCard({ studentId, className, termId, assessments, grades, subjects }) {
@@ -37,6 +58,10 @@ export function calculateReportCard({ studentId, className, termId, assessments,
     return { studentId, className, termId, subjects: [], overallAverage: null, completedAssessments: 0, pendingAssessments: 0 };
   }
   const subjectMap = new Map(subjects.map((item) => [item.id, item.name]));
+  const resolveGrade = (assessmentId) => {
+    const result = resolveReportCardGrade(grades, studentId, assessmentId);
+    return result.status === "valid" ? result.grade : null;
+  };
   const selected = assessments.filter((item) =>
     item?.className === className && item?.termId === termId && subjectMap.has(item.subjectId) &&
     Number.isFinite(item.weight) && item.weight > 0
@@ -44,10 +69,8 @@ export function calculateReportCard({ studentId, className, termId, assessments,
   const rows = [...new Set(selected.map((item) => item.subjectId))].map((subjectIdValue) => {
     const subjectAssessments = selected.filter((item) => item.subjectId === subjectIdValue);
     const values = subjectAssessments.map((assessment) => {
-      const grade = grades.find((item) =>
-        item?.assessmentId === assessment.id && item?.studentId === studentId
-      );
-      return grade && isValidGrade(grade.score)
+      const grade = resolveGrade(assessment.id);
+      return grade
         ? { score: grade.score, weight: assessment.weight }
         : null;
     }).filter(Boolean);
@@ -62,8 +85,8 @@ export function calculateReportCard({ studentId, className, termId, assessments,
     };
   });
   const graded = selected.map((assessment) => {
-    const grade = grades.find((item) => item?.assessmentId === assessment.id && item?.studentId === studentId);
-    return grade && isValidGrade(grade.score) ? { score: grade.score, weight: assessment.weight } : null;
+    const grade = resolveGrade(assessment.id);
+    return grade ? { score: grade.score, weight: assessment.weight } : null;
   }).filter(Boolean);
   const totalWeight = graded.reduce((total, item) => total + item.weight, 0);
   const overallAverage = totalWeight

@@ -1,8 +1,16 @@
-export const initialSchoolData = Object.freeze({
+import { buildDemoReceivablesSeed } from "./school-collections.mjs";
+import { buildDemoAdmissionLeads } from "./school-admissions.mjs";
+import { buildDemoWorld, composeDemoData } from "./school-demo-mocks.mjs";
+
+const seedToday = new Date().toLocaleDateString("en-CA");
+const demoReceivables = buildDemoReceivablesSeed(seedToday);
+const demoWorld = buildDemoWorld(seedToday);
+const baseSchoolData = {
   schoolSlug: "pincelmagico",
   notices: [
-    { id: 1, title: "Bem-vindos ao portal demonstrativo", body: "Este espaço apresenta como a escola poderá compartilhar informações com as famílias.", date: "Hoje", audience: "Todas as turmas" },
-    { id: 2, title: "Projeto de leitura", body: "Exemplo de comunicado: acompanhe as atividades de leitura da turma nesta área.", date: "Ontem", audience: "3º ano · Turma A" },
+    { id: 1, title: "Bem-vindos ao portal demonstrativo", body: "Este espaço apresenta como a escola poderá compartilhar informações com as famílias.", date: "Hoje", audience: "Todas as turmas", category: "Geral", requiresAcknowledgement: false, acknowledgements: [] },
+    { id: 2, title: "Projeto de leitura", body: "Exemplo de comunicado: acompanhe as atividades de leitura da turma nesta área.", date: "Ontem", audience: "3º ano · Turma A", category: "Pedagógico", requiresAcknowledgement: false, acknowledgements: [] },
+    { id: 3, title: "Reunião com as famílias", body: "Encontro demonstrativo para conversar sobre o encerramento do período e as próximas atividades.", date: "09/12/2026", audience: "3º ano · Turma A", category: "Reunião", requiresAcknowledgement: true, acknowledgements: [] },
   ],
   materials: [
     { id: 1, title: "Caderno de leitura", subject: "Língua Portuguesa", subjectId: 1, description: "Leia o texto escolhido em sala e registre três ideias principais.", classId: 2, className: "3º ano · Turma A" },
@@ -18,17 +26,36 @@ export const initialSchoolData = Object.freeze({
     { id: 2, title: "Desafios de matemática", subject: "Matemática", subjectId: 2, due: "2026-12-15", done: false, classId: 3, className: "4º ano · Turma A" },
     { id: 3, title: "Conhecendo a natureza", subject: "Ciências", subjectId: 3, due: "2026-12-18", done: false, classId: 4, className: "5º ano · Turma B" },
   ],
-});
+};
 
-export const initialOperationsData = Object.freeze({
+const baseOperationsData = {
   classes: [
-    { id: 1, name: "2º ano · Turma B", stage: "Ensino Fundamental · Anos iniciais", year: 2026, shift: "A definir", room: "A definir", status: "Ativa" },
-    { id: 2, name: "3º ano · Turma A", stage: "Ensino Fundamental · Anos iniciais", year: 2026, shift: "A definir", room: "A definir", status: "Ativa" },
-    { id: 3, name: "4º ano · Turma A", stage: "Ensino Fundamental · Anos iniciais", year: 2026, shift: "A definir", room: "A definir", status: "Ativa" },
-    { id: 4, name: "5º ano · Turma B", stage: "Ensino Fundamental · Anos iniciais", year: 2026, shift: "A definir", room: "A definir", status: "Ativa" },
+    { id: 1, name: "2º ano · Turma B", stage: "Ensino Fundamental · Anos iniciais", year: 2026, shift: "A definir", room: "A definir", capacity: 20, status: "Ativa" },
+    { id: 2, name: "3º ano · Turma A", stage: "Ensino Fundamental · Anos iniciais", year: 2026, shift: "A definir", room: "A definir", capacity: 20, status: "Ativa" },
+    { id: 3, name: "4º ano · Turma A", stage: "Ensino Fundamental · Anos iniciais", year: 2026, shift: "A definir", room: "A definir", capacity: 20, status: "Ativa" },
+    { id: 4, name: "5º ano · Turma B", stage: "Ensino Fundamental · Anos iniciais", year: 2026, shift: "A definir", room: "A definir", capacity: 20, status: "Ativa" },
   ],
   students: [
-    { id: 1, name: "Clara Matos", classId: 2, className: "3º ano · Turma A", status: "Ativa" },
+    {
+      id: 1, name: "Clara Matos", classId: 2, className: "3º ano · Turma A", status: "Ativa",
+      profile: {
+        cpf: "", identityDocument: "", birthDate: "2017-04-12",
+        address: "Endereço fictício de demonstração · Salvador/BA",
+        health: {
+          allergies: "Não informado no cadastro de demonstração",
+          medications: "Não informado no cadastro de demonstração",
+          healthPlan: "", bloodType: "", specialNeeds: "",
+          notes: "Exemplo fictício. Atualizar somente após confirmação da família.",
+        },
+        emergencyContacts: [
+          { id: 1, name: "Ana Matos", relationship: "Mãe", phone: "(71) 0000-0001" },
+          { id: 2, name: "Carlos Matos", relationship: "Avô", phone: "(71) 0000-0002" },
+        ],
+        authorizedPickup: ["Ana Matos · Mãe", "Carlos Matos · Avô"],
+        imageConsentStatus: "not_requested",
+        imageConsentUpdatedAt: null,
+      },
+    },
     { id: 2, name: "Lucas Nogueira", classId: 3, className: "4º ano · Turma A", status: "Ativo" },
     { id: 3, name: "Sofia Ribeiro", classId: 4, className: "5º ano · Turma B", status: "Ativa" },
     { id: 4, name: "Pedro Lima", classId: 1, className: "2º ano · Turma B", status: "Ativo" },
@@ -49,18 +76,29 @@ export const initialOperationsData = Object.freeze({
     { id: 3, studentId: 3, student: "Sofia Ribeiro", classId: 4, className: "5º ano · Turma B", date: "", status: "Falta justificada" },
   ],
   taskSubmissions: [],
+  lessonJournal: [],
   documents: [],
+  demoDocumentChecklist: [
+    { id: "demo-doc-clara-birth", schoolId: "pincelmagico", studentId: 1, classId: 2, documentType: "birth_certificate", status: "pending", createdAt: "2026-12-01T12:00:00.000Z", deliveredAt: null, reviewedAt: null, reviewedBy: null, reasonCode: null },
+    { id: "demo-doc-clara-identity", schoolId: "pincelmagico", studentId: 1, classId: 2, documentType: "identity_document", status: "pending", createdAt: "2026-12-01T12:05:00.000Z", deliveredAt: null, reviewedAt: null, reviewedBy: null, reasonCode: null },
+    { id: "demo-doc-clara-address", schoolId: "pincelmagico", studentId: 1, classId: 2, documentType: "proof_of_address", status: "pending", createdAt: "2026-12-01T12:10:00.000Z", deliveredAt: null, reviewedAt: null, reviewedBy: null, reasonCode: null },
+    { id: "demo-doc-clara-health", schoolId: "pincelmagico", studentId: 1, classId: 2, documentType: "health_record", status: "pending", createdAt: "2026-12-01T12:15:00.000Z", deliveredAt: null, reviewedAt: null, reviewedBy: null, reasonCode: null },
+  ],
   auditEvents: [],
+  collectionActions: [],
+  admissionLeads: buildDemoAdmissionLeads(seedToday),
   bills: [
     { id: 1, studentId: 1, student: "Clara Matos", planId: 1, competence: "2026-12", category: "Mensalidade", reference: "Mensalidade · Demonstração", due: "2026-12-10", amount: 480, paidAmount: 0, status: "Em aberto" },
     { id: 2, studentId: 2, student: "Lucas Nogueira", category: "Material", reference: "Material · Demonstração", due: "2026-12-05", amount: 120, paidAmount: 120, status: "Recebido" },
     { id: 3, studentId: 3, student: "Sofia Ribeiro", planId: 2, competence: "2026-12", category: "Mensalidade", reference: "Mensalidade · Demonstração", due: "2026-12-10", amount: 480, paidAmount: 0, status: "Em aberto" },
+    ...demoReceivables.bills,
   ],
   billingPlans: [
     { id: 1, studentId: 1, student: "Clara Matos", monthlyAmount: 480, dueDay: 10, discountAmount: 0, startCompetence: "2026-01", status: "Ativo" },
     { id: 2, studentId: 3, student: "Sofia Ribeiro", monthlyAmount: 480, dueDay: 10, discountAmount: 0, startCompetence: "2026-01", status: "Ativo" },
+    ...demoReceivables.billingPlans,
   ],
-  payments: [],
+  payments: [...demoReceivables.payments],
   academicTerms: [
     { id: 1, label: "4º Bimestre 2026 · Demonstração", year: 2026, startDate: "2026-10-01", endDate: "2026-12-18", status: "Em andamento" },
   ],
@@ -99,4 +137,8 @@ export const initialOperationsData = Object.freeze({
   messages: [
     { id: 1, sender: "Responsável de demonstração", subject: "Solicitação de informações", message: "Gostaria de receber orientações sobre o calendário escolar.", status: "Recebida", date: "" },
   ],
-});
+};
+
+// SSOT: a base acima guarda os registros originais; school-demo-mocks.mjs acrescenta o cenário completo (por id).
+export const initialSchoolData = Object.freeze(composeDemoData(baseSchoolData, demoWorld.school));
+export const initialOperationsData = Object.freeze(composeDemoData(baseOperationsData, demoWorld.operations));

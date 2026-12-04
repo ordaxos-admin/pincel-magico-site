@@ -115,6 +115,33 @@ test("preserves a notice targeted to a specific class", () => {
   assert.equal(result?.[0]?.audience, "3º ano · Turma A");
 });
 
+test("preserves communication metadata and valid acknowledgement receipts", () => {
+  const result = normalizeNotices([{
+    id: 15,
+    title: "Reunião",
+    body: "Confirmar ciência.",
+    date: "2026-12-09",
+    audience: "3º ano · Turma A",
+    category: "Reunião",
+    requiresAcknowledgement: true,
+    acknowledgements: [
+      { guardianId: 1, acknowledgedAt: "2026-12-04T12:00:00.000Z" },
+      { guardianId: -1, acknowledgedAt: "invalid" },
+    ],
+  }]);
+
+  assert.deepEqual(result, [{
+    id: 15,
+    title: "Reunião",
+    body: "Confirmar ciência.",
+    date: "2026-12-09",
+    audience: "3º ano · Turma A",
+    category: "Reunião",
+    requiresAcknowledgement: true,
+    acknowledgements: [{ guardianId: 1, acknowledgedAt: "2026-12-04T12:00:00.000Z" }],
+  }]);
+});
+
 test("falls back to all classes for an unknown notice audience", () => {
   const result = normalizeNotices([
     { id: 12, title: "Aviso", body: "Mensagem.", date: "Hoje", audience: "Turma inválida" },

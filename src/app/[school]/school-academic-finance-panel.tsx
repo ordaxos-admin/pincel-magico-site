@@ -1,5 +1,7 @@
 "use client";
 
+import { formatDateBR } from "@/lib/format";
+import { useDemoViewerStudentId } from "./demo-viewer";
 import { useMemo, useState, type FormEvent } from "react";
 import type { SchoolOperationsData, SchoolRole } from "@/lib/school-domain";
 import {
@@ -7,10 +9,12 @@ import {
   calculateReportCard,
   generateMonthlyCharges,
   registerPayment,
+  resolveReportCardGrade,
   upsertGrade,
 } from "@/lib/school-academic-finance.mjs";
 import { createSchoolSubject, getClassesAssignedToStaff } from "@/lib/school-registry.mjs";
-import styles from "./school-operations-demo.module.css";
+import styles from "@/components/portal/ui.module.css";
+import StatusPill from "@/components/portal/status-pill";
 
 type Module = "mensalidades" | "disciplinas" | "avaliacoes" | "boletim";
 type Props = {
@@ -61,7 +65,8 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
   const [reportTermId, setReportTermId] = useState("1");
   const [message, setMessage] = useState("");
 
-  const linkedStudent = data.students.find((student) => student.id === 1);
+  const [viewerStudentId] = useDemoViewerStudentId();
+  const linkedStudent = data.students.find((student) => student.id === viewerStudentId);
   const studentOptions = learnerMode
     ? linkedStudent ? [linkedStudent] : []
     : data.students;
@@ -260,7 +265,7 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
           <div className={styles.panelHead}><div><h3>Matriz de disciplinas</h3><p>Cadastro central de componentes curriculares e carga horária semanal.</p></div></div>
           <div className={styles.tableWrap}><table><thead><tr><th>Disciplina</th><th>Etapa</th><th>Horas semanais</th><th>Status</th>{canManageSubjects && <th>Ação</th>}</tr></thead><tbody>
             {data.subjects.map((subject) => <tr key={subject.id}>
-              <td>{subject.name}</td><td>{subject.stage}</td><td>{subject.weeklyHours}</td><td>{subject.status ?? "Ativa"}</td>
+              <td>{subject.name}</td><td>{subject.stage}</td><td>{subject.weeklyHours}</td><td><StatusPill status={subject.status ?? "Ativa"} /></td>
               {canManageSubjects && <td><button className={styles.smallButton} onClick={() => onPatch({ subjects: data.subjects.map((item) => item.id === subject.id ? { ...item, status: item.status === "Inativa" ? "Ativa" : "Inativa" } : item) })}>{subject.status === "Inativa" ? "Reativar" : "Inativar"}</button></td>}
             </tr>)}
           </tbody></table></div>
@@ -295,7 +300,7 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
         <section className={styles.panel}>
           <div className={styles.panelHead}><div><h3>Planos recorrentes</h3><p>Cadastro de referência para gerar mensalidades sem duplicar competência.</p></div></div>
           <div className={styles.tableWrap}><table><thead><tr><th>Estudante</th><th>Valor mensal</th><th>Desconto</th><th>Valor líquido</th><th>Vencimento</th><th>Início</th><th>Status</th></tr></thead>
-            <tbody>{visiblePlans.map((plan) => <tr key={plan.id}><td>{plan.student}</td><td>{money(plan.monthlyAmount)}</td><td>{money(plan.discountAmount)}</td><td>{money(plan.monthlyAmount - plan.discountAmount)}</td><td>Dia {plan.dueDay}</td><td>{plan.startCompetence}</td><td>{plan.status}</td></tr>)}</tbody>
+            <tbody>{visiblePlans.map((plan) => <tr key={plan.id}><td>{plan.student}</td><td>{money(plan.monthlyAmount)}</td><td>{money(plan.discountAmount)}</td><td>{money(plan.monthlyAmount - plan.discountAmount)}</td><td>Dia {plan.dueDay}</td><td>{plan.startCompetence}</td><td><StatusPill status={plan.status} /></td></tr>)}</tbody>
           </table></div>
         </section>
         <section className={styles.panel}>
@@ -304,7 +309,7 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
             <tbody>{visibleCharges.filter((charge) => charge.category === "Mensalidade" || charge.competence).map((charge) => {
               const balance = calculateChargeBalance(charge);
               const paid = charge.amount - balance;
-              return <tr key={charge.id}><td>{charge.student}</td><td>{charge.competence ?? "Histórico"}</td><td>{charge.due}</td><td>{money(charge.amount)}</td><td>{money(paid)}</td><td>{money(balance)}</td><td>{charge.status}</td></tr>;
+              return <tr key={charge.id}><td>{charge.student}</td><td>{charge.competence ?? "Histórico"}</td><td>{formatDateBR(charge.due)}</td><td>{money(charge.amount)}</td><td>{money(paid)}</td><td>{money(balance)}</td><td><StatusPill status={charge.status} /></td></tr>;
             })}</tbody>
           </table></div>
         </section>
@@ -321,7 +326,7 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
           </form>
           <h3>Histórico de recebimentos</h3>
           <div className={styles.tableWrap}><table><thead><tr><th>Estudante</th><th>Data</th><th>Meio</th><th>Valor</th></tr></thead><tbody>
-            {visiblePayments.map((payment) => <tr key={payment.id}><td>{payment.student}</td><td>{payment.paidAt}</td><td>{payment.method}</td><td>{money(payment.amount)}</td></tr>)}
+            {visiblePayments.map((payment) => <tr key={payment.id}><td>{payment.student}</td><td>{formatDateBR(payment.paidAt)}</td><td>{payment.method}</td><td>{money(payment.amount)}</td></tr>)}
           </tbody></table></div>
         </section>}
         {learnerMode && <section className={styles.panel}>
@@ -329,7 +334,7 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
           <div className={styles.tableWrap}><table><thead><tr><th>Data</th><th>Meio</th><th>Valor</th><th>Referência</th></tr></thead><tbody>
             {visiblePayments.map((payment) => {
               const charge = visibleCharges.find((item) => item.id === payment.chargeId);
-              return <tr key={payment.id}><td>{payment.paidAt}</td><td>{payment.method}</td><td>{money(payment.amount)}</td><td>{charge?.reference ?? "Cobrança escolar"}</td></tr>;
+              return <tr key={payment.id}><td>{formatDateBR(payment.paidAt)}</td><td>{payment.method}</td><td>{money(payment.amount)}</td><td>{charge?.reference ?? "Cobrança escolar"}</td></tr>;
             })}
           </tbody></table></div>
         </section>}
@@ -366,7 +371,7 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
             <button className={styles.primaryButton} type="submit">Cadastrar período</button>
           </form>
           <div className={styles.tableWrap}><table><thead><tr><th>Período</th><th>Ano</th><th>Início</th><th>Fim</th><th>Status</th></tr></thead><tbody>
-            {data.academicTerms.map((term) => <tr key={term.id}><td>{term.label}</td><td>{term.year}</td><td>{term.startDate}</td><td>{term.endDate}</td><td>{term.status}</td></tr>)}
+            {data.academicTerms.map((term) => <tr key={term.id}><td>{term.label}</td><td>{term.year}</td><td>{formatDateBR(term.startDate)}</td><td>{formatDateBR(term.endDate)}</td><td><StatusPill status={term.status} /></td></tr>)}
           </tbody></table></div>
         </section>}
         {canManageAcademic && <section className={styles.panel}>
@@ -384,7 +389,7 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
         <section className={styles.panel}>
           <div className={styles.panelHead}><div><h3>Avaliações cadastradas</h3><p>As notas são ligadas à avaliação e ao estudante. Uma única nota por combinação.</p></div></div>
           <div className={styles.tableWrap}><table><thead><tr><th>Avaliação</th><th>Disciplina</th><th>Turma</th><th>Data</th><th>Período</th><th>Peso</th><th>Status</th><th>Notas</th></tr></thead><tbody>
-            {assessmentRows.map((assessment) => <tr key={assessment.id}><td>{assessment.title}</td><td>{assessment.subject}</td><td>{assessment.className}</td><td>{assessment.date}</td><td>{assessment.term}</td><td>{assessment.weight}</td><td>{assessment.status}</td><td>{assessment.gradeCount}</td></tr>)}
+            {assessmentRows.map((assessment) => <tr key={assessment.id}><td>{assessment.title}</td><td>{assessment.subject}</td><td>{assessment.className}</td><td>{formatDateBR(assessment.date)}</td><td>{assessment.term}</td><td>{assessment.weight}</td><td><StatusPill status={assessment.status} /></td><td>{assessment.gradeCount}</td></tr>)}
           </tbody></table></div>
         </section>
         {canManageAcademic && <section className={styles.panel}>
@@ -409,9 +414,11 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
         <div className={styles.form}>
           <label>Estudante<select disabled={learnerMode} value={learnerMode ? "1" : reportStudentId} onChange={(event) => setReportStudentId(event.target.value)}>{studentOptions.map((student) => <option key={student.id} value={student.id}>{student.name} · {student.className}</option>)}</select></label>
           <label>Período letivo<select value={reportTermId} onChange={(event) => setReportTermId(event.target.value)}>{data.academicTerms.map((term) => <option key={term.id} value={term.id}>{term.label}</option>)}</select></label>
-          <div><strong>{report.overallAverage === null ? "—" : report.overallAverage.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong><span> média geral demonstrativa</span></div>
-          <div><strong>{report.completedAssessments}</strong><span> notas lançadas</span></div>
-          <div><strong>{report.pendingAssessments}</strong><span> avaliações sem nota</span></div>
+        </div>
+        <div className={styles.reportGrid} style={{ marginTop: 16 }}>
+          <article><strong>{report.overallAverage === null ? "—" : report.overallAverage.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong><span>Média geral do período</span></article>
+          <article><strong>{report.completedAssessments}</strong><span>Notas lançadas</span></article>
+          <article><strong>{report.pendingAssessments}</strong><span>Avaliações sem nota</span></article>
         </div>
       </section>
       <section className={styles.panel}>
@@ -425,8 +432,17 @@ export default function SchoolAcademicFinancePanel({ module, role, data, onPatch
         <div className={styles.tableWrap}><table><thead><tr><th>Avaliação</th><th>Disciplina</th><th>Data</th><th>Peso</th><th>Nota</th><th>Observação</th></tr></thead><tbody>
           {data.assessments.filter((assessment) => assessment.className === reportStudent?.className && assessment.termId === Number(reportTermId)).map((assessment) => {
             const subject = data.subjects.find((item) => item.id === assessment.subjectId);
-            const grade = data.grades.find((item) => item.assessmentId === assessment.id && item.studentId === reportStudent?.id);
-            return <tr key={assessment.id}><td>{assessment.title}</td><td>{subject?.name ?? "—"}</td><td>{assessment.date}</td><td>{assessment.weight}</td><td>{grade ? grade.score.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "Pendente"}</td><td>{grade?.feedback ?? "—"}</td></tr>;
+            const resolution = resolveReportCardGrade(data.grades, reportStudent?.id ?? 0, assessment.id);
+            const grade = resolution.status === "valid" ? resolution.grade : null;
+            const gradeLabel = grade
+              ? grade.score.toLocaleString("pt-BR", { maximumFractionDigits: 2 })
+              : resolution.status === "ambiguous" ? "Duplicada — revisar"
+                : resolution.status === "invalid" ? "Inválida — revisar"
+                  : "Pendente";
+            const feedback = grade
+              ? grade.feedback ?? "—"
+              : resolution.status === "missing" ? "—" : "Revisar cadastro antes de divulgar.";
+            return <tr key={assessment.id}><td>{assessment.title}</td><td>{subject?.name ?? "—"}</td><td>{formatDateBR(assessment.date)}</td><td>{assessment.weight}</td><td>{gradeLabel}</td><td>{feedback}</td></tr>;
           })}
         </tbody></table></div>
       </section>

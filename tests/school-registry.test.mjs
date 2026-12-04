@@ -7,6 +7,7 @@ import {
   createSchoolClass,
   createSchoolSubject,
   getAttendanceSummary,
+  getMonthlyAttendanceSummary,
   getClassesAssignedToStaff,
   setSchoolClassStatus,
   getStudentTaskSubmission,
@@ -251,4 +252,66 @@ test("summarizes daily attendance without counting other dates or classes", () =
   assert.equal(summary.absent, 1);
   assert.equal(summary.late, 1);
   assert.equal(summary.attendanceRate, 33);
+});
+
+test("summarizes monthly attendance by active student, class and recorded dates only", () => {
+  const monthlyAttendance = [
+    { id: 1, studentId: 1, student: "Student A", classId: 1, className: classes[0].name, date: "2026-12-01", status: "Presente" },
+    { id: 2, studentId: 1, student: "Student A", classId: 1, className: classes[0].name, date: "2026-12-02", status: "Presente" },
+    { id: 3, studentId: 1, student: "Student A", classId: 1, className: classes[0].name, date: "2026-12-02", status: "Falta justificada" },
+    { id: 4, studentId: 2, student: "Student B", classId: 1, className: classes[0].name, date: "2026-12-02", status: "Falta" },
+    { id: 5, studentId: 2, student: "Student B", classId: 1, className: classes[0].name, date: "2026-12-03", status: "Atrasado" },
+    { id: 6, studentId: 3, student: "Student C", classId: 1, className: classes[0].name, date: "2026-12-04", status: "Presente" },
+    { id: 7, studentId: 1, student: "Student A", classId: 1, className: classes[0].name, date: "2026-11-30", status: "Presente" },
+    { id: 8, studentId: 3, student: "Student C", classId: 2, className: classes[1].name, date: "2026-12-02", status: "Presente" },
+  ];
+  const roster = [
+    ...students,
+    { id: 3, name: "Student C", classId: 1, className: classes[0].name, status: "Inativo" },
+  ];
+  const summary = getMonthlyAttendanceSummary(monthlyAttendance, roster, {
+    classId: 1, className: classes[0].name, month: "2026-12",
+  });
+
+  assert.equal(summary.month, "2026-12");
+  assert.equal(summary.total, 4);
+  assert.equal(summary.daysWithRecords, 3);
+  assert.equal(summary.studentsWithRecords, 2);
+  assert.equal(summary.present, 1);
+  assert.equal(summary.absent, 1);
+  assert.equal(summary.excused, 1);
+  assert.equal(summary.late, 1);
+  assert.equal(summary.attendanceRate, 25);
+  assert.equal(summary.students.length, 2);
+  assert.deepEqual(summary.students.map((item) => item.student), ["Student A", "Student B"]);
+  assert.equal(summary.students[0].total, 2);
+  assert.equal(summary.students[0].excused, 1);
+  assert.equal(summary.students[0].attendanceRate, 50);
+  assert.equal(summary.students[1].lastRecordedDate, "2026-12-03");
+});
+
+test("keeps legacy attendance records in monthly summaries when class and student names match", () => {
+  const summary = getMonthlyAttendanceSummary([
+    { id: 1, student: "Student A", className: classes[0].name, date: "2026-12-02", status: "Presente" },
+  ], [students[0]], { classId: 1, className: classes[0].name, month: "2026-12" });
+
+  assert.equal(summary.total, 1);
+  assert.equal(summary.present, 1);
+  assert.equal(summary.daysWithRecords, 1);
+  assert.equal(summary.students[0].studentId, 1);
+});
+
+test("returns an empty monthly summary for invalid periods or missing class scope", () => {
+  const attendance = [{ id: 1, studentId: 1, student: "Student A", classId: 1, className: classes[0].name, date: "2026-12-02", status: "Presente" }];
+  const invalidMonth = getMonthlyAttendanceSummary(attendance, students, {
+    classId: 1, className: classes[0].name, month: "2026-13",
+  });
+  const missingScope = getMonthlyAttendanceSummary(attendance, students, {
+    classId: 1, month: "2026-12",
+  });
+
+  assert.equal(invalidMonth.total, 0);
+  assert.equal(invalidMonth.students.length, 0);
+  assert.equal(missingScope.total, 0);
+  assert.equal(missingScope.attendanceRate, 0);
 });

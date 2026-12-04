@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSchoolBySlug } from "@/lib/schools";
 import PortalDemo from "../../portal-demo";
 import SchoolAttendanceWorkspace from "../school-attendance-workspace";
-import SchoolPortalNotReady from "../system-not-ready";
+import LivePortalFrame from "@/components/portal/live-portal-frame";
 import { isSchoolDemoMode } from "@/lib/supabase/config";
 import { getSchoolMembership } from "@/lib/supabase/school-access";
 
@@ -19,5 +19,9 @@ export default async function TeacherPortalPage({ params }: PageProps) {
     redirect(`/${slug}/acesso/negado`);
   }
 
-  return <SchoolAttendanceWorkspace schoolSlug={slug} canManageAsAdmin={membership.role === "school_admin"} />;
+  return (
+    <LivePortalFrame schoolSlug={slug} area="docente" role={membership.role}>
+      <SchoolAttendanceWorkspace schoolSlug={slug} canManageAsAdmin={membership.role === "school_admin"} />
+    </LivePortalFrame>
+  );
 }

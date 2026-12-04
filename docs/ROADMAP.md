@@ -326,3 +326,75 @@ Nenhuma migration remota foi aplicada. Sem dados reais, commit, push ou deploy.
 - [x] Integrar a API e a interface da Direção; Financeiro e Secretaria não podem agendar novas condições.
 - [x] Testes dedicados: 11 cenários/32 assertions; TypeScript aprovado; suíte integrada de migrations/RLS aprovada.
 - [x] Validação final: 24 migrations; 61/61 tabelas públicas com RLS; 114 políticas; test:db integral aprovado; 133/133 testes gerais; TypeScript, build Webpack e smoke HTTP aprovados; git diff --check limpo.
+
+## Frequência demonstrativa — histórico mensal (04/12/2026)
+
+- [x] Adicionar resumo mensal no domínio existente de frequência, sem criar uma coleção ou fonte paralela.
+- [x] Consolidar marcações por turma, mês e estudante, com deduplicação por estudante/dia e suporte a registros legados identificados por nome.
+- [x] Restringir a visão de estudante/família ao vínculo já utilizado pelo portal; perfis docentes e de coordenação continuam limitados às turmas atribuídas.
+- [x] Exibir dias com registros, marcações, presenças, faltas, atrasos e resumo por estudante; o percentual considera exclusivamente as marcações válidas existentes.
+- [x] Não inferir calendário letivo, faltas em dias sem lançamento, carga horária, tolerância de atraso ou critérios de promoção; as regras oficiais dependem de homologação da Direção.
+- [x] Validar: 164/164 testes unitários, TypeScript, build Next.js 16.4.6/Webpack, E2E de matrícula/ficha/comunicação com a chamada mensal e E2E documental; 11 rotas HTTP 200 e zero exceções de runtime.
+- [ ] Manter a demonstração separada do registro institucional: a publicação oficial depende da API/RPC autenticada e da homologação do calendário e das regras pela Direção.
+
+A versão de demonstração permanece em armazenamento local e usa dados fictícios. Nenhuma migration remota, commit, push ou deploy foi executado.
+
+## Diário de aula demonstrativo e integridade do boletim (04/12/2026)
+
+- [x] Adicionar `operations.lessonJournal` ao contrato de domínio, defaults e coleção canônica do store, sem criar outro snapshot ou chave de armazenamento.
+- [x] Integrar Diário de aula no Portal do Docente com turma e disciplina atribuídas, data, conteúdo ministrado, atividades/estratégias, orientações para casa e observações pedagógicas.
+- [x] Permitir ao Portal do Aluno consultar somente os registros da turma vinculada, em modo somente leitura.
+- [x] Bloquear escrita fora das turmas atribuídas e impedir alteração de autoria, turma, disciplina ou data na edição; manter criação e atualização identificáveis e sem duplicação do ID.
+- [x] Manter o diário informativo, sem calcular frequência/carga horária, sem criar notas e sem publicar no boletim automaticamente.
+- [x] Centralizar a resolução de notas do boletim (válida, ausente, inválida ou ambígua); cálculo e detalhamento usam a mesma regra, e a tela identifica duplicidades/valores inválidos como revisão necessária.
+- [x] Fazer o upsert de nota reparar linhas legadas duplicadas do mesmo aluno/avaliação, preservando o identificador primário e removendo apenas duplicatas daquela chave.
+- [x] Criar testes de domínio para o diário e testes de integridade das notas no Remote Desktop Commander; execução direcionada do bloco Remote: 5/5 aprovada.
+- [x] Validar o E2E no navegador: docente criou duas aulas em turmas diferentes e editou uma delas; histórico da versão anterior preservado no mesmo item; persistência após recarga; aluno viu somente a turma vinculada e consultou o histórico sem controles de escrita; zero exceções de runtime.
+- [x] Validar a integração: 177/177 testes unitários; TypeScript; build Next.js 16.4.6/Webpack; E2E do Diário com revisão, matrícula/perfil/comunicação e checklist documental; 11 rotas HTTP 200; git diff --check limpo.
+- [x] Guardar até dez versões anteriores por registro do Diário, com autoria, data de alteração e conteúdo integral; histórico consultável em modo somente leitura pelo docente e estudante da turma vinculada.
+- [ ] Manter o diário demonstrativo separado do diário institucional autenticado; qualquer futura integração oficial exige homologação do calendário e das regras pedagógicas pela Direção.
+
+Nenhuma migration remota, commit, push ou deploy foi executado.
+
+## Dados públicos de localização e mapa (04/12/2026)
+
+- [x] Centralizar endereço, ponto de interesse e rotas no perfil institucional único `SCHOOL_PROFILE`; topo, contato, rodapé, mapa e dados estruturados leem a mesma fonte.
+- [x] Exibir Rua Antonino Casaes, 270, Chapada do Rio Vermelho, Salvador - BA, Brasil, com mapa incorporado do Google Maps e abertura da localização no Google Maps e Waze.
+- [x] Acrescentar `hasMap` aos dados estruturados `School`; manter o telefone institucional ligado ao mesmo perfil.
+- [x] Não publicar CEP enquanto cadastros públicos divergem: Escola em Dados (Censo 2024) aponta 41928-106 e Google Maps/Waze apontam 41927-225. A Direção deve confirmar o CEP correto antes de incorporá-lo.
+- [x] Informar que endereço/telefone em cadastros públicos podem estar desatualizados e recomendar confirmação antes do deslocamento.
+- [ ] Confirmar com a Direção o CEP e o endereço cadastral atual antes de publicação institucional definitiva.
+
+Nenhum dado de contato não confirmado foi acrescentado. Nenhum commit, push ou deploy foi executado.
+
+
+### Decisão de CEP — atualização (04/12/2026)
+
+Esta decisão substitui a pendência de confirmação do CEP registrada acima: conforme orientação do responsável pelo projeto, o site adota **41927-225**, valor exibido pelo Google Maps associado ao ponto oficial escolhido para o mapa. O campo foi incluído no perfil institucional, na apresentação do endereço e em `PostalAddress.postalCode`. O valor diferente publicado na ficha baseada no Censo 2024 permanece anotado como divergência de fonte, sem bloquear a escolha do Google Maps.
+
+## Cobrança e captação demonstrativas (04/12/2026)
+
+- [x] Cobrança e inadimplência (Direção e Financeiro): indicadores, dívida por faixa de atraso, régua de cobrança (lembrete, aviso, contato, negociação), lembrete/promessa/observação com histórico somente de acréscimos; negociação apenas pela Direção. Lógica em `src/lib/school-collections.mjs`.
+- [x] Captação de alunos (Direção e Secretaria): funil contato → visita → pré-matrícula → matrícula, origem das famílias, motivos de perda, retornos do dia e vagas por turma. Lógica em `src/lib/school-admissions.mjs`.
+- [x] Novas coleções canônicas `collectionActions` e `admissionLeads` no store único; indicadores na tela inicial da Direção e do Financeiro; capacidade de 20 nas turmas de exemplo; seis meses de histórico pago para taxa realista.
+- [x] Validação: 193 testes unitários, TypeScript limpo, fluxos clicados no navegador (agendar visita, perdida, novo contato, lembrete) e sem estouro de layout em 375 px.
+- [ ] Nada é enviado: o envio real (portal, e-mail, WhatsApp) e a baixa por PIX/boleto dependem de integração e de decisão da Direção.
+- [ ] Formulário público de visita/pré-matrícula no site, ligado ao funil, depende de API autenticada.
+
+## Cenário de demonstração completo (04/12/2026)
+
+- Fonte única dos dados fictícios: src/lib/school-demo-mocks.mjs (31 alunos, 7 turmas, equipe, frequência, notas, financeiro, avisos, agenda, documentos, funil).
+- school-demo-defaults.mjs compõe base + mocks por id; datas sempre relativas a hoje; geração determinística.
+- Inadimplência demonstrativa ~5,9%; testes de integridade em tests/school-demo-mocks.test.mjs.
+- Pendente: portal do aluno ainda fixo na Clara (3º ano A); seletor de estudante/responsável.
+- Seletor de estudante (src/app/[school]/demo-viewer.tsx): portais do aluno e da família leem o estudante escolhido de uma única chave; nome, turma, notas, mensalidades, frequência, documentos e avisos acompanham a escolha.
+- Pagamentos demonstrativos (src/lib/school-payments.mjs + school-payment-checkout.tsx): PIX com QR Code e copia e cola (padrão BR Code, CRC validado em teste, chave fictícia), boleto com linha digitável fictícia, cartão simulado (sem coletar número) com parcelamento, confirmação simulada que lança no histórico e gera comprovante. Família paga em Mensalidades; financeiro/direção gera em Contas a receber e inclui o PIX na mensagem de cobrança.
+- Pendente para produção: provedor de pagamento (PIX dinâmico, boleto registrado, cartão tokenizado), webhook de baixa e conciliação bancária.
+- Landing da proposta em /pincelmagico/projeto (src/app/[school]/projeto): benefícios, perfis com links para as demonstrações, pagamentos, comparativo, segurança e etapas de implantação; números lidos da base fictícia (SSOT), sem indexação (noindex).
+
+### Refino de UI/UX (mobile first)
+- Landing /projeto refeita: abas por perfil (fam�lia, aluno, professor, dire��o), funil e origem das fam�lias, simulador de receita, diagrama do caminho do pagamento e bot�o fixo no celular.
+- Alvos de toque de 44px e fonte m�nima de 13px no checkout, no seletor Visualizando como e na barra do portal.
+- Painel inicial de Financeiro e Dire��o com atrasos por faixa, vencimentos dos pr�ximos 10 dias e funil de matr�culas (school-home-insights).
+- Atalho para a proposta no menu lateral do portal em modo demonstra��o.
+- Pendente: ainda restam cerca de 150 declara��es de fonte de 10 a 12px nos CSS do Financeiro, Secretaria e cadastros de alunos; revisar tela por tela.

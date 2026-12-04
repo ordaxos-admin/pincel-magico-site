@@ -3,308 +3,119 @@
 import { useEffect, useState } from "react";
 
 /**
- * Progressive enhancement island for the static school home.
- * Without JS the page remains fully usable: this component only adds
- * nav active states, reveal animations, header elevation, mobile menu
- * auto-close, back-to-top control, smooth hash navigation, and lazy
- * loading optimization.
+ * Melhorias progressivas da página inicial. Sem JavaScript a página continua
+ * completa; este componente só acrescenta: sombra do cabeçalho ao rolar,
+ * item ativo no menu, fechamento do menu móvel, revelação suave das seções,
+ * barra de progresso de leitura e botão de voltar ao topo.
  */
 export default function SchoolHomeEnhancements() {
   const [showTop, setShowTop] = useState(false);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>(".school-home");
-    const header = root?.querySelector<HTMLElement>(".school-header");
-    const sections = Array.from(
-      root?.querySelectorAll<HTMLElement>("main > section[id]") ?? [],
-    );
-    const navLinks = Array.from(
-      root?.querySelectorAll<HTMLAnchorElement>(".links a, .mobile-links a") ?? [],
-    );
+    const root = document.querySelector<HTMLElement>(".pm-site");
+    if (!root) return;
+    const header = root.querySelector<HTMLElement>(".pm-header");
+    const menu = root.querySelector<HTMLDetailsElement>(".pm-menu");
+    const sections = Array.from(root.querySelectorAll<HTMLElement>("main > section[id]"));
+    const navLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>(".pm-nav a, .pm-menu-panel nav a"));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // 1. Reveal-on-scroll: sections get armed only when JS runs, so
-    // a no-JS visit never hides content.
-    sections.forEach((section) => section.classList.add("reveal-armed"));
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
-    sections.forEach((section) => revealObserver.observe(section));
+    // Revelação suave: só é armada com JS, então ninguém fica sem conteúdo.
+    let revealObserver: IntersectionObserver | null = null;
+    if (!reduceMotion) {
+      const targets = sections.filter((s) => s.id !== "inicio");
+      targets.forEach((s) => s.classList.add("pm-reveal"));
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              revealObserver?.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -10% 0px", threshold: 0.05 },
+      );
+      targets.forEach((s) => revealObserver?.observe(s));
+    }
 
-    // 2. Active section in navigation (aria-current + styling).
-    let activeId = "";
-    const setActive = (id: string) => {
-      if (id === activeId) return;
-      activeId = id;
-      navLinks.forEach((link) => {
-        const isActive = link.getAttribute("href") === `#${id}`;
-        if (isActive) {
-          link.classList.add("is-active");
-          link.setAttribute("aria-current", "true");
-        } else {
-          link.classList.remove("is-active");
-          link.removeAttribute("aria-current");
-        }
-      });
-    };
+    // Item ativo do menu conforme a seção visível.
     const sectionObserver = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const hash = `#${entry.target.id}`;
+          navLinks.forEach((link) => {
+            const active = link.getAttribute("href") === hash;
+            link.classList.toggle("is-active", active);
+            if (active) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          });
+        });
       },
-      { rootMargin: "-45% 0px -45% 0px" },
+      { rootMargin: "-45% 0px -50% 0px" },
     );
-    sections.forEach((section) => sectionObserver.observe(section));
+    sections.forEach((s) => sectionObserver.observe(s));
 
-    // 3. Header elevation + back-to-top visibility on scroll.
+    // Cabeçalho, progresso e botão de topo.
     let ticking = false;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
-        header?.classList.toggle("is-scrolled", window.scrollY > 8);
-        setShowTop(window.scrollY > 640);
+        const y = window.scrollY;
+        header?.classList.toggle("is-scrolled", y > 12);
+        setShowTop(y > 700);
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        setProgress(max > 0 ? Math.min(window.scrollY / max, 1) : 0);
+        setProgress(max > 0 ? Math.min(y / max, 1) : 0);
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    // 4. Mobile menu: close after choosing a destination.
-    const mobileNav = root?.querySelector<HTMLDetailsElement>(".mobile-nav");
-    const closeOnNavigate = (event: Event) => {
-      const target = event.target as HTMLElement;
-      if (target.closest("a") && mobileNav?.open) mobileNav.open = false;
+    // Menu móvel: fecha ao escolher um destino, ao apertar Esc ou ao clicar fora.
+    const closeMenu = () => {
+      if (menu?.open) menu.open = false;
     };
-    mobileNav?.addEventListener("click", closeOnNavigate);
-
-    // 5. Hero buttons: gentle attention cue only when motion is welcome.
-    const hero = root?.querySelector<HTMLElement>(".hero-actions");
-    if (hero && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      hero.classList.add("hero-actions-armed");
-    }
-
-    // 6. Smooth scroll for hash navigation with offset for sticky header.
-    const handleHashClick = (event: Event) => {
-      const target = event.target as HTMLAnchorElement;
-      if (!target.matches("a[href^='#']")) return;
-      const hash = target.getAttribute("href");
-      if (!hash || hash === "#") return;
-      
-      const destination = document.querySelector(hash);
-      if (!destination) return;
-      
-      event.preventDefault();
-      const headerHeight = header?.offsetHeight ?? 88;
-      const offset = destination.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
-      
-      window.scrollTo({ top: offset, behavior: "smooth" });
-      
-      // Update URL without scrolling
-      history.pushState(null, "", hash);
-      
-      // Close mobile menu if open
-      if (mobileNav?.open) mobileNav.open = false;
+    const onMenuClick = (event: Event) => {
+      if ((event.target as HTMLElement).closest("a")) closeMenu();
     };
-    root?.addEventListener("click", handleHashClick);
-
-    // 7. Lazy load images below the fold (native loading="lazy" backup).
-    const images = Array.from(root?.querySelectorAll<HTMLImageElement>("img[loading='lazy']") ?? []);
-    if ("IntersectionObserver" in window) {
-      const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const img = entry.target as HTMLImageElement;
-            if (img.dataset.src) {
-              img.src = img.dataset.src;
-              img.removeAttribute("data-src");
-            }
-            imageObserver.unobserve(img);
-          }
-        });
-      }, { rootMargin: "50px" });
-      
-      images.forEach((img) => {
-        if (img.complete) return;
-        imageObserver.observe(img);
-      });
-    }
-
-    // 8. Add ripple effect class to CTA buttons on click.
-    const handleCTAClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      const btn = target.closest(".cta, .contact-phone, .portal-card");
-      if (!btn || btn.classList.contains("ripple-active")) return;
-      
-      btn.classList.add("ripple-active");
-      setTimeout(() => btn.classList.remove("ripple-active"), 600);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
     };
-    root?.addEventListener("click", handleCTAClick);
-
-    // 9. Animate stats counters on first reveal.
-    const animateCounter = (element: HTMLElement, target: number, duration = 1200) => {
-      const start = 0;
-      const startTime = performance.now();
-      
-      const update = (currentTime: number) => {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-        const current = Math.floor(start + (target - start) * easeOutQuart);
-        
-        element.textContent = current.toString();
-        
-        if (progress < 1) {
-          requestAnimationFrame(update);
-        } else {
-          element.textContent = target.toString();
-          element.closest(".stat-figure")?.setAttribute("data-animated", "true");
-          setTimeout(() => {
-            element.closest(".stat-figure")?.removeAttribute("data-animated");
-          }, 600);
-        }
-      };
-      
-      requestAnimationFrame(update);
+    const onOutside = (event: Event) => {
+      if (menu?.open && !menu.contains(event.target as Node)) closeMenu();
     };
-
-    const statObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const valueElement = entry.target.querySelector<HTMLElement>(".stat-value");
-            if (valueElement && !valueElement.dataset.animated) {
-              const target = parseInt(valueElement.textContent || "0", 10);
-              valueElement.dataset.animated = "true";
-              animateCounter(valueElement, target);
-              statObserver.unobserve(entry.target);
-            }
-          }
-        });
-      },
-      { threshold: 0.5 },
-    );
-
-    const statFigures = Array.from(root?.querySelectorAll<HTMLElement>(".stat-figure") ?? []);
-    statFigures.forEach((figure) => {
-      const valueElement = figure.querySelector(".stat-value");
-      if (valueElement) {
-        statObserver.observe(figure);
-      }
-    });
-
-    // 10. Parallax effect on structure images (subtle).
-    const handleParallax = () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      
-      const figures = Array.from(root?.querySelectorAll<HTMLElement>(".structure-figure") ?? []);
-      
-      figures.forEach((figure) => {
-        const rect = figure.getBoundingClientRect();
-        const figureTop = rect.top;
-        const figureHeight = rect.height;
-        const windowHeight = window.innerHeight;
-        
-        // Only apply parallax when figure is in viewport
-        if (figureTop < windowHeight && figureTop + figureHeight > 0) {
-          const visual = figure.querySelector<HTMLElement>(".structure-visual");
-          if (visual) {
-            // Calculate parallax offset (-20px to +20px range)
-            const scrollProgress = (windowHeight - figureTop) / (windowHeight + figureHeight);
-            const offset = (scrollProgress - 0.5) * 40;
-            visual.style.transform = `translateY(${offset}px)`;
-          }
-        }
-      });
-    };
-
-    let parallaxTicking = false;
-    const onParallaxScroll = () => {
-      if (parallaxTicking) return;
-      parallaxTicking = true;
-      requestAnimationFrame(() => {
-        parallaxTicking = false;
-        handleParallax();
-      });
-    };
-
-    window.addEventListener("scroll", onParallaxScroll, { passive: true });
-    handleParallax(); // Initial call
-
-    // 11. Lazy load images with fade-in effect.
-    const lazyImageObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const img = entry.target as HTMLImageElement;
-            if (!img.complete) {
-              img.addEventListener("load", () => {
-                img.style.opacity = "0";
-                setTimeout(() => {
-                  img.style.transition = "opacity 0.4s";
-                  img.style.opacity = "1";
-                }, 50);
-              }, { once: true });
-            }
-            lazyImageObserver.unobserve(img);
-          }
-        });
-      },
-      { rootMargin: "50px" }
-    );
-
-    const lazyImages = Array.from(root?.querySelectorAll<HTMLImageElement>("img[loading='lazy']") ?? []);
-    lazyImages.forEach((img) => {
-      if (!img.complete) {
-        lazyImageObserver.observe(img);
-      }
-    });
+    menu?.addEventListener("click", onMenuClick);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onOutside);
 
     return () => {
-      revealObserver.disconnect();
+      revealObserver?.disconnect();
       sectionObserver.disconnect();
-      statObserver.disconnect();
-      lazyImageObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("scroll", onParallaxScroll);
-      mobileNav?.removeEventListener("click", closeOnNavigate);
-      root?.removeEventListener("click", handleHashClick);
-      root?.removeEventListener("click", handleCTAClick);
+      menu?.removeEventListener("click", onMenuClick);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onOutside);
     };
   }, []);
 
   return (
     <>
+      <div className="pm-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <button
         type="button"
-        className="back-to-top"
+        className={`pm-totop${showTop ? " is-visible" : ""}`}
         aria-label="Voltar ao topo da página"
+        tabIndex={showTop ? 0 : -1}
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        style={{ opacity: showTop ? 1 : 0, pointerEvents: showTop ? "auto" : "none" }}
       >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M9 3.5 3 9.5l1.4 1.4L8 7.3V14.5h2V7.3l3.6 3.6L15 9.5 9 3.5Z" fill="currentColor" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 19V5 M6 11l6-6 6 6" />
         </svg>
       </button>
-      
-      {/* Progress indicator */}
-      <div
-        className="scroll-progress"
-        style={{ transform: `scaleX(${progress})` }}
-        aria-hidden="true"
-      />
     </>
   );
 }

@@ -1,3 +1,5 @@
+import { SCHOOL_PROFILE } from "./school-profile.ts";
+
 export type SchoolTenant = Readonly<{
   slug: string;
   name: string;
@@ -7,11 +9,11 @@ export type SchoolTenant = Readonly<{
 }>;
 
 const schoolRegistry = new Map<string, SchoolTenant>([
-  ["pincelmagico", Object.freeze({
-    slug: "pincelmagico",
-    name: "Centro Educacional Pincel M\u00e1gico",
+  [SCHOOL_PROFILE.slug, Object.freeze({
+    slug: SCHOOL_PROFILE.slug,
+    name: SCHOOL_PROFILE.name,
     status: "pilot",
-    description: "Educa\u00e7\u00e3o Infantil a partir do G2 e Ensino Fundamental do 1\u00ba ao 9\u00ba ano, em Chapada do Rio Vermelho, Salvador, Bahia.",
+    description: SCHOOL_PROFILE.description,
     locale: "pt-BR",
   })],
 ]);

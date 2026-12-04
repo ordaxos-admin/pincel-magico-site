@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSchoolBySlug } from "@/lib/schools";
 import PortalDemo from "../../portal-demo";
 import SchoolPortalNotReady from "../system-not-ready";
+import LivePortalFrame from "@/components/portal/live-portal-frame";
 import { isSchoolDemoMode } from "@/lib/supabase/config";
 import { getSchoolMembership } from "@/lib/supabase/school-access";
 
@@ -18,5 +19,9 @@ export default async function StudentPortalPage({ params }: PageProps) {
     redirect(`/${slug}/acesso/negado`);
   }
 
-  return <SchoolPortalNotReady area="aluno" />;
+  return (
+    <LivePortalFrame schoolSlug={slug} area="aluno" role={membership.role}>
+      <SchoolPortalNotReady area="aluno" />
+    </LivePortalFrame>
+  );
 }

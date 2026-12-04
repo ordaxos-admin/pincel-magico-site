@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/*.test.mjs",
     "test:e2e:school-enrollment": "node scripts/e2e-school-enrollment.mjs",
+    "test:e2e:school-documents": "node scripts/e2e-school-documents.mjs",
+    "test:e2e:school-lesson-journal": "node scripts/e2e-school-lesson-journal.mjs",
     "dev:demo": "node scripts/dev-school-demo.mjs",
     "test:db": "node scripts/validate-school-migrations.mjs && node scripts/test-school-finance-rpc.mjs && node scripts/test-school-finance-overview-rpc.mjs && node scripts/test-school-finance-write-rpc.mjs && node scripts/test-school-bank-reconciliation-rpc.mjs && node scripts/test-school-payment-reversal-rpc.mjs && node scripts/test-school-finance-lifecycle-rpc.mjs && node scripts/test-school-finance-contract-terms-rpc.mjs && node scripts/test-school-enrollment-rpc.mjs && node scripts/test-school-academic-calendar-rpc.mjs && node scripts/test-school-student-lifecycle-rpc.mjs && node scripts/test-school-student-records-rpc.mjs && node scripts/test-school-attendance-workflow-rpc.mjs"
   },
@@ -16,6 +18,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "next": "16.4.6",
+    "qrcode-generator": "^2.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

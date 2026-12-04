@@ -12,8 +12,13 @@ export type SchoolTaskSubmission = Readonly<{
   status: "Pendente" | "Entregue" | "Atrasada" | "Corrigida";
   submittedAt: string; feedback: string;
 }>;
+export type SchoolNoticeAcknowledgement = Readonly<{
+  guardianId: number; acknowledgedAt: string;
+}>;
 export type SchoolNotice = Readonly<{
   id: number; title: string; body: string; date: string; audience: string;
+  category?: string; requiresAcknowledgement?: boolean;
+  acknowledgements?: readonly SchoolNoticeAcknowledgement[];
 }>;
 export type SchoolMaterial = Readonly<{
   id: number; title: string; subject: string; description: string; className: string; classId?: number; subjectId?: number;
@@ -26,8 +31,62 @@ export type SchoolClass = Readonly<{
   id: number; name: string; stage: string; year: number;
   shift: string; room: string; capacity?: number; status: "Ativa" | "Inativa";
 }>;
-export type SchoolStudent = Readonly<{ id: number; name: string; className: string; classId?: number; enrollmentId?: number; status: string }>;
+export type SchoolStudentEmergencyContact = Readonly<{
+  id: number; name: string; relationship: string; phone: string;
+}>;
+export type SchoolStudentHealthProfile = Readonly<{
+  allergies: string; medications: string; healthPlan: string; bloodType: string;
+  specialNeeds: string; notes: string;
+}>;
+export type SchoolStudentProfile = Readonly<{
+  cpf: string; identityDocument: string; birthDate: string; address: string;
+  health: SchoolStudentHealthProfile;
+  emergencyContacts: readonly SchoolStudentEmergencyContact[];
+  authorizedPickup: readonly string[];
+  imageConsentStatus: "not_requested" | "granted" | "denied" | "revoked";
+  imageConsentUpdatedAt: string | null;
+}>;
+export type SchoolStudent = Readonly<{
+  id: number; name: string; className: string; classId?: number; enrollmentId?: number;
+  status: string; profile?: SchoolStudentProfile;
+}>;
 export type SchoolStaffMember = Readonly<{ id: number; name: string; role: string; status: string; assignedClassIds?: readonly number[] }>;
+export type SchoolDemoDocumentStatus = "pending" | "received" | "verified" | "correction_requested";
+export type SchoolDemoDocument = Readonly<{
+  id: string; schoolId: string; studentId: number; classId?: number;
+  documentType: "birth_certificate" | "identity_document" | "proof_of_address" | "health_record";
+  status: SchoolDemoDocumentStatus; createdAt: string; deliveredAt: string | null;
+  reviewedAt: string | null; reviewedBy: string | null;
+  reasonCode: "illegible" | "wrong_document" | "expired" | "incomplete" | "other" | null;
+}>;
+export type SchoolLessonRevision = Readonly<{
+  revision: number; teacherId: number; teacher: string; updatedAt: string;
+  content: string; activities: string; homework: string; notes: string;
+}>;
+export type SchoolLessonJournalEntry = Readonly<{
+  id: number; classId: number; className: string; subjectId: number; subject: string;
+  teacherId: number; teacher: string; lessonDate: string; content: string;
+  activities: string; homework: string; notes: string; createdAt: string; updatedAt: string;
+  revision: number; revisionHistory: readonly SchoolLessonRevision[];
+}>;
+export type SchoolCollectionActionType = "reminder" | "promise" | "negotiation" | "note";
+export type SchoolCollectionAction = Readonly<{
+  id: number; chargeId: number; studentId: number | null; student: string;
+  type: SchoolCollectionActionType; channel: "portal"; promisedDate: string | null;
+  note: string; message: string; actorRole: string; createdAt: string;
+}>;
+export type SchoolAdmissionStage = "contact" | "visit_scheduled" | "visit_done" | "preenrollment" | "enrolled" | "lost";
+export type SchoolAdmissionLead = Readonly<{
+  id: number; familyName: string; childLabel: string; segment: string; source: string;
+  stage: SchoolAdmissionStage; createdAt: string; updatedAt: string; visitDate: string | null;
+  nextActionDate: string | null; lostReason: string | null; notes: string;
+}>;
+export type SchoolAuditEvent = Readonly<{
+  id: string; schoolId: string; actorId: string; actorRole: SchoolRole;
+  eventType: string; entityType: string; entityId: string; occurredAt: string;
+  metadata: Readonly<Record<string, string | number | boolean | null>>;
+  previousHash: string | null; hash: string;
+}>;
 export type SchoolEnrollment = Readonly<{
   id: number; name: string; stage: string; className: string; classId?: number;
   status: string; documents: string; documentsRequired?: number; documentsReceived?: number;
@@ -64,7 +123,7 @@ export type SchoolGrade = Readonly<{
 export type SchoolBook = Readonly<{ id: number; title: string; author: string; status: string; borrower: string }>;
 export type SchoolAsset = Readonly<{ id: number; name: string; location: string; status: string }>;
 export type SchoolPedagogicalPlan = Readonly<{ id: number; title: string; className: string; area: string; status: string }>;
-export type SchoolFamilyMessage = Readonly<{ id: number; sender: string; subject: string; message: string; status: string; date: string }>;
+export type SchoolFamilyMessage = Readonly<{ id: number; sender: string; subject: string; message: string; status: string; date: string; response?: string; answeredAt?: string }>;
 
 export type SchoolDemoData = Readonly<{
   tasks: readonly SchoolTask[];
@@ -79,6 +138,7 @@ export type SchoolOperationsData = Readonly<{
   enrollments: readonly SchoolEnrollment[];
   attendance: readonly SchoolAttendance[];
   taskSubmissions: readonly SchoolTaskSubmission[];
+  lessonJournal: readonly SchoolLessonJournalEntry[];
   bills: readonly SchoolBill[];
   billingPlans: readonly SchoolBillingPlan[];
   payments: readonly SchoolPayment[];
@@ -90,6 +150,10 @@ export type SchoolOperationsData = Readonly<{
   assets: readonly SchoolAsset[];
   plans: readonly SchoolPedagogicalPlan[];
   messages: readonly SchoolFamilyMessage[];
+  demoDocumentChecklist: readonly SchoolDemoDocument[];
+  auditEvents: readonly SchoolAuditEvent[];
+  collectionActions: readonly SchoolCollectionAction[];
+  admissionLeads: readonly SchoolAdmissionLead[];
 }>;
 export type SchoolDemoStore = Readonly<{
   schemaVersion: 1;

@@ -1,0 +1,58 @@
+/* =====================================================================
+   Tokens da marca Pincel Mágico — fonte única (SSOT) de cores, tipografia,
+   raios e sombras. Site e portais leem estas variáveis; nenhum módulo deve
+   declarar cores próprias da marca.
+   Origem: fardamento da escola (gola vermelha, filete amarelo, camisa branca).
+   ===================================================================== */
+:root {
+  /* Marca */
+  --pm-red: #c8102e;
+  --pm-red-600: #b30e29;
+  --pm-red-700: #a50d26;
+  --pm-wine: #6e0a1b;
+  --pm-yellow: #f5c518;
+  --pm-yellow-300: #ffd84d;
+  --pm-navy: #1e2a44;
+
+  /* Superfícies */
+  --pm-white: #ffffff;
+  --pm-cream: #fff8ef;
+  --pm-rose-50: #fff1f2;
+  --pm-rose-100: #ffe1e5;
+  --pm-yellow-50: #fff6d6;
+  --pm-canvas: #faf7f4;
+
+  /* Texto e linhas */
+  --pm-ink: #1c2236;
+  --pm-text: #3e4558;
+  --pm-muted: #5b6275;
+  --pm-subtle: #858b9b;
+  --pm-line: #efe4dc;
+  --pm-line-strong: #e3d5ca;
+
+  /* Estados (texto sobre fundo claro, contraste AA) */
+  --pm-success: #17633b;
+  --pm-success-bg: #e8f6ee;
+  --pm-warning: #8a5a00;
+  --pm-warning-bg: #fff3d6;
+  --pm-danger: #a3132b;
+  --pm-danger-bg: #ffe8eb;
+  --pm-info: #1d4f91;
+  --pm-info-bg: #e8f0fb;
+  --pm-neutral: #4a5163;
+  --pm-neutral-bg: #f1efed;
+
+  /* Tipografia */
+  --pm-font-head: "Baloo 2", "Nunito Sans", system-ui, sans-serif;
+  --pm-font-body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+
+  /* Forma */
+  --pm-radius-sm: 10px;
+  --pm-radius: 14px;
+  --pm-radius-md: 20px;
+  --pm-radius-lg: 28px;
+  --pm-shadow-sm: 0 2px 8px rgba(110, 10, 27, 0.06);
+  --pm-shadow-md: 0 14px 34px rgba(110, 10, 27, 0.1);
+  --pm-shadow-lg: 0 24px 60px rgba(110, 10, 27, 0.16);
+  --pm-focus: 0 0 0 3px rgba(200, 16, 46, 0.22);
+}
