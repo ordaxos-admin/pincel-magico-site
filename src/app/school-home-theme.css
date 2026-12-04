@@ -1655,10 +1655,10 @@
 .school-home .hero::before {
   background-image:
     radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, #A00C24F8 0%, #A80E27E8 48%, #C8102EB8 100%),
+    linear-gradient(90deg, #A00C24 0%, #C8102EED 29%, #C8102E5D 47%, #C8102E08 76%),
     url("/assets/hero-fardamento.png") !important;
   background-size: 24px 24px, cover, cover !important;
-  background-position: 0 0, center, 58% center !important;
+  background-position: 0 0, center, center 38% !important;
 }
 @media (max-width: 640px) {
   .school-home .hero::before {
