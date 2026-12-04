@@ -81,6 +81,23 @@ export type SchoolAdmissionLead = Readonly<{
   stage: SchoolAdmissionStage; createdAt: string; updatedAt: string; visitDate: string | null;
   nextActionDate: string | null; lostReason: string | null; notes: string;
 }>;
+export type SchoolEventKind = "passeio" | "formatura" | "festa" | "evento";
+export type SchoolEventStatus = "Planejado" | "Inscrições abertas" | "Confirmado" | "Concluído" | "Cancelado";
+export type SchoolEventAuthorization = "pending" | "authorized" | "declined";
+export type SchoolEventParticipant = Readonly<{
+  studentId: number; authorization: SchoolEventAuthorization; paid: number; paidAt: string | null; updatedAt: string | null;
+}>;
+export type SchoolEventTask = Readonly<{ id: number; text: string; owner: string; due: string | null; done: boolean }>;
+export type SchoolEventItem = Readonly<{
+  id: number; text: string; quantity: number; claims: readonly Readonly<{ studentId: number; quantity: number }>[];
+}>;
+/** Passeio, formatura, festa ou evento com participantes, checklist e lista de itens. */
+export type SchoolPlannedEvent = Readonly<{
+  id: number; kind: SchoolEventKind; title: string; date: string; time: string; place: string; description: string;
+  audience: string; costPerStudent: number; deadline: string | null; requiresAuthorization: boolean;
+  status: SchoolEventStatus; responsible: string;
+  participants: readonly SchoolEventParticipant[]; checklist: readonly SchoolEventTask[]; items: readonly SchoolEventItem[];
+}>;
 export type SchoolAuditEvent = Readonly<{
   id: string; schoolId: string; actorId: string; actorRole: SchoolRole;
   eventType: string; entityType: string; entityId: string; occurredAt: string;
@@ -154,6 +171,7 @@ export type SchoolOperationsData = Readonly<{
   auditEvents: readonly SchoolAuditEvent[];
   collectionActions: readonly SchoolCollectionAction[];
   admissionLeads: readonly SchoolAdmissionLead[];
+  schoolEvents: readonly SchoolPlannedEvent[];
 }>;
 export type SchoolDemoStore = Readonly<{
   schemaVersion: 1;

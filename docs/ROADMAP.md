@@ -397,4 +397,6 @@ Esta decisão substitui a pendência de confirmação do CEP registrada acima: c
 - Alvos de toque de 44px e fonte m�nima de 13px no checkout, no seletor Visualizando como e na barra do portal.
 - Painel inicial de Financeiro e Dire��o com atrasos por faixa, vencimentos dos pr�ximos 10 dias e funil de matr�culas (school-home-insights).
 - Atalho para a proposta no menu lateral do portal em modo demonstra��o.
+- Eventos, passeios e formatura (src/lib/school-events.mjs + school-events-panel.tsx): evento com data, local, público por turma, valor por aluno e prazo; autorização da família, pagamento por participante, checklist de organização, lista de itens que cada família leva e exportação da lista em CSV (Excel). Visível para Direção, Secretaria, Coordenação e Responsável; dados fictícios na coleção schoolEvents do store; 14 testes em tests/school-events.test.mjs.
+- Pendente (eventos): lembretes às famílias, impressão da lista de presença e ligação do pagamento ao provedor real.
 - Pendente: ainda restam cerca de 150 declara��es de fonte de 10 a 12px nos CSS do Financeiro, Secretaria e cadastros de alunos; revisar tela por tela.

@@ -1,6 +1,7 @@
 import { buildDemoReceivablesSeed } from "./school-collections.mjs";
 import { buildDemoAdmissionLeads } from "./school-admissions.mjs";
 import { buildDemoWorld, composeDemoData } from "./school-demo-mocks.mjs";
+import { buildDemoSchoolEvents } from "./school-events.mjs";
 
 const seedToday = new Date().toLocaleDateString("en-CA");
 const demoReceivables = buildDemoReceivablesSeed(seedToday);
@@ -141,4 +142,8 @@ const baseOperationsData = {
 
 // SSOT: a base acima guarda os registros originais; school-demo-mocks.mjs acrescenta o cenário completo (por id).
 export const initialSchoolData = Object.freeze(composeDemoData(baseSchoolData, demoWorld.school));
-export const initialOperationsData = Object.freeze(composeDemoData(baseOperationsData, demoWorld.operations));
+const composedOperations = composeDemoData(baseOperationsData, demoWorld.operations);
+export const initialOperationsData = Object.freeze({
+  ...composedOperations,
+  schoolEvents: buildDemoSchoolEvents(seedToday, composedOperations.students),
+});

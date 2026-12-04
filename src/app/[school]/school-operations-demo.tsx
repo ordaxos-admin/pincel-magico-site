@@ -14,6 +14,7 @@ import SchoolAcademicFinancePanel from "./school-academic-finance-panel";
 import SchoolAttendancePanel from "./school-attendance-panel";
 import SchoolCollectionsPanel from "./school-collections-panel";
 import SchoolAdmissionsPanel from "./school-admissions-panel";
+import SchoolEventsPanel from "./school-events-panel";
 import StudentProfileDemo from "./portal/student-profile-demo";
 import SchoolDocumentChecklistDemo from "./portal/school-document-checklist-demo";
 import { assignStudentToClass, confirmSchoolEnrollment, createSchoolClass as createSchoolClassRecord, setSchoolClassStatus } from "@/lib/school-registry.mjs";
@@ -29,7 +30,7 @@ import { summarizeAdmissions } from "@/lib/school-admissions.mjs";
 import { mergeDemoSchoolDocumentSeeds, registerDemoSchoolDocumentDelivery, reviewDemoSchoolDocument } from "@/lib/school-document-checklist.mjs";
 
 type Role = Exclude<SchoolRole, "teacher" | "student">;
-type Tab = "inicio" | "matriculas" | "estudantes" | "ficha" | "equipe" | "turmas" | "frequencia" | "disciplinas" | "pedagogico" | "atividades" | "avaliacoes" | "boletim" | "financeiro" | "mensalidades" | "biblioteca" | "patrimonio" | "comunicacao" | "documentos" | "relatorios" | "cobranca" | "captacao";
+type Tab = "inicio" | "matriculas" | "estudantes" | "ficha" | "equipe" | "turmas" | "frequencia" | "disciplinas" | "pedagogico" | "atividades" | "avaliacoes" | "boletim" | "financeiro" | "mensalidades" | "biblioteca" | "patrimonio" | "comunicacao" | "documentos" | "relatorios" | "cobranca" | "captacao" | "eventos";
 type DemoData = SchoolOperationsData;
 
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -57,14 +58,15 @@ const tabInfo: Record<Tab, { label: string; title: string; description: string; 
   documentos: { label: "Documentos", title: "Documentação escolar", description: "Acompanhe checklists e pendências documentais.", icon: "folder" },
   cobranca: { label: "Cobrança", title: "Cobrança e inadimplência", description: "Veja quem está em atraso, o quanto antes agir e registre cada contato com as famílias.", icon: "money" },
   captacao: { label: "Captação", title: "Captação de alunos", description: "Acompanhe famílias interessadas, visitas, matrículas e vagas abertas por turma.", icon: "chart" },
+  eventos: { label: "Eventos", title: "Eventos, passeios e formatura", description: "Organize passeios, formatura e festas: autorizações, pagamentos, tarefas e listas.", icon: "calendar" },
   relatorios: { label: "Relatórios", title: "Relatórios e indicadores", description: "Consulte indicadores e exporte relatórios demonstrativos.", icon: "chart" },
 };
 
 const tabsByRole: Record<Role, Tab[]> = {
-  school_admin: ["inicio", "captacao", "cobranca", "matriculas", "estudantes", "ficha", "equipe", "turmas", "frequencia", "disciplinas", "pedagogico", "atividades", "avaliacoes", "boletim", "financeiro", "mensalidades", "biblioteca", "patrimonio", "comunicacao", "documentos", "relatorios"],
-  secretary: ["inicio", "captacao", "matriculas", "estudantes", "ficha", "equipe", "turmas", "frequencia", "disciplinas", "boletim", "documentos", "comunicacao", "relatorios"],
-  coordinator: ["inicio", "turmas", "frequencia", "disciplinas", "pedagogico", "atividades", "avaliacoes", "boletim", "comunicacao", "relatorios"],
-  guardian: ["inicio", "estudantes", "ficha", "frequencia", "atividades", "boletim", "mensalidades", "documentos", "comunicacao"],
+  school_admin: ["inicio", "eventos", "captacao", "cobranca", "matriculas", "estudantes", "ficha", "equipe", "turmas", "frequencia", "disciplinas", "pedagogico", "atividades", "avaliacoes", "boletim", "financeiro", "mensalidades", "biblioteca", "patrimonio", "comunicacao", "documentos", "relatorios"],
+  secretary: ["inicio", "eventos", "captacao", "matriculas", "estudantes", "ficha", "equipe", "turmas", "frequencia", "disciplinas", "boletim", "documentos", "comunicacao", "relatorios"],
+  coordinator: ["inicio", "eventos", "turmas", "frequencia", "disciplinas", "pedagogico", "atividades", "avaliacoes", "boletim", "comunicacao", "relatorios"],
+  guardian: ["inicio", "eventos", "estudantes", "ficha", "frequencia", "atividades", "boletim", "mensalidades", "documentos", "comunicacao"],
   finance: ["inicio", "cobranca", "financeiro", "mensalidades", "relatorios"],
   librarian: ["inicio", "biblioteca"],
   operations: ["inicio", "patrimonio"],
@@ -535,7 +537,7 @@ export default function SchoolOperationsDemo({ role }: { role: Role }) {
   }
 
   const showForm = (editable && (["matriculas", "estudantes", "pedagogico", "comunicacao", "patrimonio"].includes(tab) || (tab === "financeiro" && canManageFinance) || (tab === "biblioteca" && (role === "school_admin" || role === "librarian")))) || (tab === "equipe" && role === "school_admin");
-  const showTable = !["inicio", "relatorios", "mensalidades", "disciplinas", "avaliacoes", "boletim", "frequencia", "ficha", "comunicacao", "documentos", "cobranca", "captacao"].includes(tab);
+  const showTable = !["inicio", "relatorios", "mensalidades", "disciplinas", "avaliacoes", "boletim", "frequencia", "ficha", "comunicacao", "documentos", "cobranca", "captacao", "eventos"].includes(tab);
 
   const money = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const delinquency = summarizeDelinquency(data.bills, today());
@@ -651,6 +653,7 @@ export default function SchoolOperationsDemo({ role }: { role: Role }) {
           />}
           {((tab === "mensalidades" && guardianMode) || (tab === "financeiro" && (role === "finance" || role === "school_admin"))) && <SchoolPaymentCheckout mode={guardianMode ? "family" : "staff"} bills={visibleBills} allBills={data.bills} payments={guardianMode ? data.payments.filter((item) => item.studentId === viewerStudentId) : data.payments} onPatch={(patch) => setData((current) => ({ ...current, ...patch }))} />}
           {tab === "cobranca" && (role === "school_admin" || role === "finance") && <SchoolCollectionsPanel role={role} data={data} onPatch={(patch) => setData((current) => ({ ...current, ...patch }))} />}
+          {tab === "eventos" && <SchoolEventsPanel role={role} data={data} viewerStudent={viewerStudent} onPatch={(patch) => setData((current) => ({ ...current, ...patch }))} />}
           {tab === "captacao" && (role === "school_admin" || role === "secretary") && <SchoolAdmissionsPanel role={role} data={data} onPatch={(patch) => setData((current) => ({ ...current, ...patch }))} />}
           {tab === "frequencia" && <SchoolAttendancePanel role={role} data={data} onPatch={(patch) => setData((current) => ({ ...current, ...patch }))} />}
           {["mensalidades", "disciplinas", "avaliacoes", "boletim"].includes(tab) && <SchoolAcademicFinancePanel

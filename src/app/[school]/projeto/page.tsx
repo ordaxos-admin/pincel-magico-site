@@ -62,6 +62,7 @@ const COMPARISON: { topic: string; before: string; after: string }[] = [
   { topic: "Cobrança", before: "Lista de atrasos montada à mão e contato quando alguém lembra.", after: "Régua automática por dias de atraso, com histórico e promessas de pagamento." },
   { topic: "Novas matrículas", before: "Interessados anotados em papel ou no celular de quem atendeu.", after: "Funil com próxima ação, retorno do dia e vagas por turma à vista." },
   { topic: "Recados para os pais", before: "Bilhetes na agenda e grupos de mensagem sem confirmação.", after: "Avisos por turma com ciência registrada e agenda de eventos." },
+  { topic: "Passeios e formatura", before: "Autorizações em papel, dinheiro em envelope e listas em cadernos.", after: "Autorização e pagamento pelo celular, checklist da organização e lista de itens por família." },
   { topic: "Documentos e fichas", before: "Pastas físicas e dados espalhados.", after: "Checklist por aluno e ficha única, com acesso por perfil." },
   { topic: "Visão da Direção", before: "Números pedidos à equipe e conferidos em planilhas.", after: "Painel com ocupação, atrasos e matrículas atualizado na hora." },
 ];
@@ -83,6 +84,7 @@ const READY: string[] = [
   "Portais de Direção, Secretaria, Financeiro, Coordenação, Docente, Aluno e Família",
   "Painel de inadimplência com régua de cobrança e registro de contatos",
   "Funil de captação, retorno do dia e vagas por turma",
+  "Eventos, passeios e formatura: autorização, pagamento, checklist e lista de itens",
   "Fluxo de pagamento por PIX, boleto e cartão (simulado)",
   "Avisos com ciência, agenda, frequência, diário e boletim",
 ];
