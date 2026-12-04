@@ -202,3 +202,9 @@
     flex-direction: column;
   }
 }
+
+/* Alvos de toque de 44px no celular */
+@media (max-width: 640px), (pointer: coarse) {
+  .form input:not([type="checkbox"]), .form select, .form textarea { min-height: 44px; }
+  .primary, .secondary, .danger, .textButton { min-height: 44px; }
+}

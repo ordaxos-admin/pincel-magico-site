@@ -758,3 +758,8 @@
   .reversalPanel { padding: 14px; }
   .reversalActions { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+/* Alvos de toque de 44px no celular */
+@media (max-width: 640px), (pointer: coarse) {
+  .bankToolbar select, .bankMatchControls select, .fileInput { min-height: 44px; }
+}

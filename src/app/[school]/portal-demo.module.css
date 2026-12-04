@@ -277,3 +277,14 @@ form.card > button:not(.primary) {
   .studentRow .progressTrack { grid-column: 1 / -1; }
   .studentRow > strong { text-align: left; }
 }
+
+/* Alvos de toque de 44px no celular (docente, agenda, materiais) */
+@media (max-width: 640px), (pointer: coarse) {
+  .taskRow > button,
+  .material > button,
+  .notice > button,
+  .cardHead > button { min-height: 44px; padding: 0 14px; }
+  .classCard button { min-height: 44px; padding: 0; }
+  .activityFilters :where(input, select),
+  .cardHead > select { min-height: 44px; }
+}

@@ -594,3 +594,9 @@
 @media (max-width: 760px) {
   .pm-location { grid-template-columns: 1fr; }
 }
+
+/* Rodapé e links de texto: alvo de toque de 44px no celular */
+@media (max-width: 640px), (pointer: coarse) {
+  .pm-footer-col a { display: flex; align-items: center; min-height: 44px; }
+  .pm-link-light { display: inline-flex; align-items: center; min-height: 44px; }
+}

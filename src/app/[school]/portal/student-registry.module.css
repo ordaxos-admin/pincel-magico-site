@@ -493,3 +493,8 @@
     width: 100%;
   }
 }
+
+/* Alvos de toque de 44px no celular */
+@media (max-width: 640px), (pointer: coarse) {
+  .transferForm select, .transferForm input { min-height: 44px; }
+}
