@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const TRUST: { icon: IconName; label: string }[] = [
-  { icon: "receipt", label: "Pagamento por PIX, boleto ou cartão" },
+  { icon: "clipboard", label: "Diário, notas, comunicados e matrículas" },
   { icon: "phone", label: "Funciona no celular, sem instalar nada" },
   { icon: "lock", label: "Cada pessoa vê só o que lhe cabe" },
 ];
@@ -190,9 +190,9 @@ export default async function ProjectLandingPage({ params }: PageProps) {
             <div className={styles.heroGrid}>
               <div className={styles.heroText}>
                 <p className={styles.eyebrow}><Icon name="sparkle" size={14} /> Proposta para o {SCHOOL_PROFILE.shortName}</p>
-                <h1>Mensalidades <span className={styles.hl}>em dia</span> e mais famílias na sua escola</h1>
+                <h1>A escola inteira <span className={styles.hl}>em um só lugar</span> e mais famílias chegando</h1>
                 <p className={styles.lead}>
-                  Um portal para famílias, alunos, professores e Direção: cobrança por PIX, matrículas e comunicação em um só lugar.
+                  Um portal para famílias, alunos, professores e Direção: rotina escolar, comunicação, matrículas e cobrança, tudo no celular.
                 </p>
                 <div className={styles.heroActions} id="hero-actions">
                   <Link href={demoHref} className={styles.primary}>Abrir a demonstração <Icon name="arrow" size={18} /></Link>
@@ -446,7 +446,7 @@ export default async function ProjectLandingPage({ params }: PageProps) {
           </div>
         </section>
 
-        <section className={styles.cta}>
+        <section className={styles.cta} id="cta">
           <div className={styles.container}>
             <h2>Veja o portal funcionando</h2>
             <p>Alunos, mensalidades, avisos e matrículas fictícios para navegar à vontade. Nada do que for feito ali afeta dados reais.</p>

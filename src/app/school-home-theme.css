@@ -500,8 +500,9 @@
 
 @media (max-width: 900px) {
   .pm-topbar { display: none; }
-  .pm-hero-media { position: relative; width: 100%; aspect-ratio: 16 / 11; max-height: 460px; }
-  .pm-hero-media img { object-position: 60% 30%; }
+  .pm-hero-media { position: relative; width: 100%; aspect-ratio: 2 / 1; max-height: 460px; }
+  /* A foto é um panorama 3:1; neste enquadramento as três crianças ficam inteiras. */
+  .pm-hero-media img { object-position: 88% 30%; }
   .pm-hero-media::after { background: linear-gradient(180deg, rgba(200, 16, 46, 0) 55%, var(--red) 100%); }
   .pm-hero-inner { min-height: 0; padding-block: 4px 96px; }
   .pm-hero-copy { max-width: 640px; }
